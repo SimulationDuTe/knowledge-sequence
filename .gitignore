@@ -6,3 +6,4 @@ deploy/
 .env.*
 !.env.example
 .npm-cache/
+materials/*.mp4
