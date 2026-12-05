@@ -1,0 +1,261 @@
+{
+  "input": {
+    "graph": {
+      "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+      "criterion": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "left-join-basics",
+          "title": "LEFT JOIN 的保留行为",
+          "summary": "LEFT JOIN 保留左表全部行；右表无匹配时右表列补 NULL，有匹配时每个匹配组合各占一行",
+          "reason": "任务要求“从未下单”的客户一定保留在结果里，这是 LEFT JOIN 相对 INNER JOIN 的关键差异",
+          "cost": [
+            5,
+            15
+          ],
+          "costReason": "概念本身不复杂，但需理解补 NULL 与多匹配展开两种情形",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "LEFT JOIN 的保留行为",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "anti-join-null-check",
+          "title": "反连接的空值判断",
+          "summary": "用 WHERE 右表主键（或订单表连接列）IS NULL 过滤出无匹配的左表行，如 WHERE o.id IS NULL",
+          "reason": "这是从 LEFT JOIN 结果中取出“从未下单”客户的直接手段",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "写法短，但需正确选择判断列，避免选到本就允许为 NULL 的列",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "反连接的空值判断",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "one-to-many-fanout",
+          "title": "一对多连接的行数放大",
+          "summary": "一个客户有多条订单时，LEFT JOIN 结果中该客户出现多次，结果总行数等于匹配对数加上未匹配客户的一次",
+          "reason": "目标是解释订单为什么改变行数，这是行数变化的直接原因",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需结合具体样例手算行数才能稳固掌握",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "一对多连接的行数放大",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "join-key-choice",
+          "title": "连接键与主键/外键的选择",
+          "summary": "确认 customers.id 为唯一主键、orders.customer_id 为外键，按该键连接，避免用非唯一列连接导致额外放大",
+          "reason": "已知主键知识可迁移到此处；选错连接列会让行数放大原因变复杂，也使空值判断失效",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "在已会主键的基础上只需确认外键方向",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "连接键与主键/外键的选择",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "count-vs-count-distinct",
+          "title": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "summary": "JOIN 后 COUNT(*) 与 COUNT(o.id) 按行计数，重复客户被多次计算；COUNT(DISTINCT c.id) 按唯一客户计数",
+          "reason": "任务要求解释计数为什么变化，这是区分“行数”与“客户数”的核心",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需区分 *、具体列、DISTINCT 三种写法的 NULL 与去重行为",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "predict-then-verify",
+          "title": "预测—验证的查询调试方法",
+          "summary": "先按数据分布预测各客户在结果中的出现次数和 COUNT 取值，再执行查询与手算结果比对",
+          "reason": "完成标准是“可验证”的解释能力，而非仅写出语句",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要准备含 0 单、1 单、多单客户的小样本数据",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "预测—验证的查询调试方法",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "index-and-explain",
+          "title": "执行计划与外键索引",
+          "summary": "用 EXPLAIN 查看连接方式，确认 orders.customer_id 上的索引对反连接查询的影响",
+          "reason": "让查询在实际数据量下可用，并验证行数估计是否符合一对多预期",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需熟悉 EXPLAIN 输出与索引基本含义",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "执行计划与外键索引",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "summary": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "left-join-basics",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "不理解保留与补 NULL，就无法正确写出 IS NULL 过滤"
+        },
+        {
+          "source": "left-join-basics",
+          "target": "one-to-many-fanout",
+          "relation": "required",
+          "reason": "行数放大建立在 LEFT JOIN 的匹配展开语义上"
+        },
+        {
+          "source": "anti-join-null-check",
+          "target": "goal",
+          "relation": "required",
+          "reason": "没有空值判断，LEFT JOIN 结果会包含已下单客户，无法得到目标客户集"
+        },
+        {
+          "source": "join-key-choice",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "判断列和连接列选错会导致漏判或误判"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "count-vs-count-distinct",
+          "relation": "required",
+          "reason": "不理解行数放大就无法解释计数为何偏大"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "goal",
+          "relation": "required",
+          "reason": "任务明确要求解释计数变化，缺此无法达成目标"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "有放大模型才能做有意义的预测"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "预测 COUNT 取值需要计数规则"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "goal",
+          "relation": "required",
+          "reason": "完成标准要求实际可验证，缺少验证环节不算达成"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "index-and-explain",
+          "relation": "suggested",
+          "reason": "验证过程可延伸到执行计划层面"
+        },
+        {
+          "source": "index-and-explain",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "提升实际可用性，但不是解释语义的必需条件"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "join-key-choice",
+          "excerpt": "我已会 SELECT、WHERE 和主键。"
+        }
+      ]
+    },
+    "known": "我已会 SELECT、WHERE 和主键。",
+    "nodeId": "anti-join-null-check",
+    "question": "members(id, lookup_key) 的 id 非空，lookup_key 可空，行是 (1,NULL),(2,2),(3,3)。checkins(id,member_id) 的 id 非空，member_id 可空，行是 (10,NULL),(20,2)。ON 写 checkins.member_id = members.lookup_key 或写 IS NOT DISTINCT FROM 时，分别用 WHERE checkins.member_id IS NULL 与 WHERE checkins.id IS NULL，会留下哪些 members.id？给出四种结果，用 ON、补行、WHERE 顺序解释。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"answer\":\"逐左行先算 LEFT JOIN 输出，再执行 WHERE，过滤时保留原始 members.id。\\n\\n数据：members = (1,NULL),(2,2),(3,3)；checkins = (10,NULL),(20,2)。\\n\\n一、ON 用 checkins.member_id = members.lookup_key（普通等值，NULL 不匹配）\\n\\n| 左行 | 匹配右行 | JOIN 输出 |\\n|---|---|---|\\n| 1, NULL | 无（NULL=NULL 不成立；NULL=2 不成立） | (1,NULL, NULL,NULL) 补行 |\\n| 2, 2 | member_id=2 的 (20,2) | (2,2, 20,2) |\\n| 3, 3 | 无 | (3,3, NULL,NULL) 补行 |\\n\\nJOIN 后共 3 行。注意 checkins 的 (10,NULL) 不输出：它是右表行，LEFT JOIN 不输出未匹配右行。\\n\\n- WHERE checkins.member_id IS NULL：补行的 member_id 为 NULL，命中；真实匹配行 member_id=2 不命中。留下 members.id = 1、3。\\n- WHERE checkins.id IS NULL：补行的 id 为 NULL，命中；真实匹配行 id=20 不命中。留下 members.id = 1、3。\\n\\n此模式下两个判空条件结果相同，因为等值 ON 下 NULL 键不会产生真实匹配。\\n\\n二、ON 用 checkins.member_id IS NOT DISTINCT FROM members.lookup_key（NULL 可匹配）\\n\\n| 左行 | 匹配右行 | JOIN 输出 |\\n|---|---|---|\\n| 1, NULL | member_id=NULL 的 (10,NULL) | (1,NULL, 10,NULL) |\\n| 2, 2 | (20,2) | (2,2, 20,2) |\\n| 3, 3 | 无 | (3,3, NULL,NULL) 补行 |\\n\\nJOIN 后共 3 行。(10,NULL) 是真实匹配行，不是补行。\\n\\n- WHERE checkins.member_id IS NULL：member_id 为 NULL 的有两行——真实匹配行 (1,NULL,10,NULL) 和补行 (3,3,NULL,NULL)。留下 members.id = 1、3。这里 members.id=1 是误判：它确实匹配了 checkins(10,NULL)，却被当作\\\"从未下单\\\"。\\n- WHERE checkins.id IS NULL：checkins.id 非空，真实匹配行 id=10 不为 NULL；只有补行 (3,3,NULL,NULL) 的 id 为 NULL。留下 members.id = 3。\\n\\n四种结果汇总：\\n\\n| ON 写法 | WHERE 条件 | 留下的 members.id |\\n|---|---|---|\\n| = | checkins.member_id IS NULL | 1, 3 |\\n| = | checkins.id IS NULL | 1, 3 |\\n| IS NOT DISTINCT FROM | checkins.member_id IS NULL | 1, 3（含误判 1） |\\n| IS NOT DISTINCT FROM | checkins.id IS NULL | 3 |\\n\\n结论：用右表可空连接列判空，在 NULL 可匹配的 ON 下会把真实匹配误判为无匹配；用匹配时保证非空的右主键（checkins.id）判空可避免该误判。另外此例也说明\\\"结果行数\\\"不等于\\\"左表行数\\\"的前提：这里每个左行最多匹配 1 行，共 3 行；若某成员有多条 checkin，该左行会被放大成多行，COUNT(*) 计所有行，COUNT(checkins.id) 忽略补行 NULL，COUNT(DISTINCT members.id) 才按唯一客户计数。\",\"branches\":[]}"
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"answer\":\"先看 LEFT JOIN 的补行。ON checkins.member_id = members.lookup_key 用普通等值，NULL 不匹配：(1,NULL) 匹配 0 行，补成 (1,NULL,NULL)；(2,2) 匹配 (20,2)；(3,3) 匹配 0 行，补成 (3,NULL,NULL)。注意右行 (10,NULL) 不输出。之后 WHERE：checkins.member_id IS NULL 会命中 id=1（补行）和 id=3（补行），留下 {1,3}；checkins.id IS NULL 只命中补行，同样留下 {1,3}，无差异。\\n\\n再看 ON 用 IS NOT DISTINCT FROM：此时 (1,NULL) 与 (10,NULL) 的 NULL 可以匹配，结果含真实匹配行 (1,NULL,10,NULL)，(2,2) 匹配 (20,2)，(3,3) 补成 (3,NULL,NULL)。之后 WHERE：checkins.member_id IS NULL 命中真实行和 id=3 补行，留下 {1,3}；checkins.id IS NULL 只命中补行，留下 {3}。四种结果是：前两式 {1,3}、{1,3}，后两式 {1,3}、{3}。\\n\\n所以 IS NOT DISTINCT FROM 下用可空连接列判空会把真正匹配 NULL 的左行误判为未匹配；用右表非空主键 checkins.id IS NULL 才安全。这就是“在 WHERE 之前输出 max(1,匹配数) 行、逐行过滤、保留原始左表 ID”的顺序含义。\",\"branches\":[]}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "answer": "先看 LEFT JOIN 的补行。ON checkins.member_id = members.lookup_key 用普通等值，NULL 不匹配：(1,NULL) 匹配 0 行，补成 (1,NULL,NULL)；(2,2) 匹配 (20,2)；(3,3) 匹配 0 行，补成 (3,NULL,NULL)。注意右行 (10,NULL) 不输出。之后 WHERE：checkins.member_id IS NULL 会命中 id=1（补行）和 id=3（补行），留下 {1,3}；checkins.id IS NULL 只命中补行，同样留下 {1,3}，无差异。\n\n再看 ON 用 IS NOT DISTINCT FROM：此时 (1,NULL) 与 (10,NULL) 的 NULL 可以匹配，结果含真实匹配行 (1,NULL,10,NULL)，(2,2) 匹配 (20,2)，(3,3) 补成 (3,NULL,NULL)。之后 WHERE：checkins.member_id IS NULL 命中真实行和 id=3 补行，留下 {1,3}；checkins.id IS NULL 只命中补行，留下 {3}。四种结果是：前两式 {1,3}、{1,3}，后两式 {1,3}、{3}。\n\n所以 IS NOT DISTINCT FROM 下用可空连接列判空会把真正匹配 NULL 的左行误判为未匹配；用右表非空主键 checkins.id IS NULL 才安全。这就是“在 WHERE 之前输出 max(1,匹配数) 行、逐行过滤、保留原始左表 ID”的顺序含义。",
+      "branches": []
+    }
+  }
+}

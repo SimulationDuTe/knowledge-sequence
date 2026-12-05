@@ -1,0 +1,170 @@
+{
+  "input": {
+    "goal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+    "known": "我会 CSS 选择器、盒模型和基础媒体查询。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\n  \"title\": \"用 CSS Grid 做不溢出的响应式卡片列表\",\n  \"goalId\": \"goal\",\n  \"nodes\": [\n    {\n      \"id\": \"goal\",\n      \"title\": \"目标：不溢出的响应式卡片列表\",\n      \"summary\": \"用 CSS Grid 构建卡片列表：小容器下不溢出、多卡片时自动换列，并能解释 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决的问题及边界。\",\n      \"reason\": \"这是最终要检验的成果本身。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"综合概念理解与一次小练习。\"\n    },\n    {\n      \"id\": \"grid-auto-fit-repeat\",\n      \"title\": \"repeat(auto-fit, …) 的重复次数计算\",\n      \"summary\": \"auto-fit 根据容器宽度与轨道尺寸计算能容纳的重复次数，并折叠空轨道，使卡片数量少时轨道拉伸、数量多时换行。它只负责“算几次、折叠空轨道”，不负责限制轨道下限。\",\n      \"reason\": \"不掌握它就无法让列数随容器和卡片数量自动变化，响应式布局无法成立。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"需要理解重复次数计算与空轨道折叠，配合一次小练习。\"\n    },\n    {\n      \"id\": \"minmax-track-limit\",\n      \"title\": \"minmax(下限, 上限) 的轨道尺寸约束\",\n      \"summary\": \"minmax() 给轨道设下限和上限；固定下限（如 240px）在容器小于该下限时仍可能溢出，此时应改用 min(100%, 240px) 之类的下限约束，使轨道不超过容器。\",\n      \"reason\": \"不掌握轨道上下限的语义，就无法判断 180px 容器中固定 240px 下限为何溢出，也就写不出不溢出的 minmax 表达式。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"概念简单但需配合窄容器练习验证溢出。\"\n    },\n    {\n      \"id\": \"minmax-zero-fr\",\n      \"title\": \"minmax(0, 1fr) 放开轨道下限\",\n      \"summary\": \"默认 1fr 的最小值受内容最小尺寸影响，长内容可能撑宽轨道；minmax(0, 1fr) 把轨道下限设为 0，使轨道可被压缩。它只放开轨道下限，不能保证不可断行文字不越过轨道。\",\n      \"reason\": \"不掌握它，轨道可能被内容撑开或无法均分剩余空间，卡片列表无法稳定不溢出。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"需理解 fr 的隐含最小值并做一次对比练习。\"\n    },\n    {\n      \"id\": \"content-overflow-handling\",\n      \"title\": \"内容层面的溢出处理\",\n      \"summary\": \"轨道不溢出不等于文字不溢出：不可断行的长单词或 URL 仍可能越过轨道，需按内容需求使用 overflow-wrap:anywhere 或控制溢出。\",\n      \"reason\": \"不掌握它，卡片内容仍会突破轨道，目标中“不溢出”的检验无法通过。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"需理解轨道溢出与内容溢出的区别并做一次长文本练习。\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"source\": \"grid-auto-fit-repeat\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不会计算重复次数和折叠空轨道，列数就无法随容器与卡片数量自适应，目标无法通过检验。\"\n    },\n    {\n      \"source\": \"minmax-track-limit\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不理解轨道上下限与固定下限的溢出风险，窄容器下卡片会溢出，目标无法通过检验。\"\n    },\n    {\n      \"source\": \"minmax-zero-fr\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不放开轨道下限，轨道可能被内容撑宽或无法均分，布局无法稳定不溢出。\"\n    },\n    {\n      \"source\": \"content-overflow-handling\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"只限制轨道而不管内容，不可断行文字仍会越过轨道，不溢出的检验无法通过。\"\n    }\n  ],\n  \"checks\": [\n    {\n      \"text\": \"在 180px 左右的小容器中，卡片列表不横向溢出，列数随容器宽度自动变化。\",\n      \"nodes\": [\"grid-auto-fit-repeat\", \"minmax-track-limit\"]\n    },\n    {\n      \"text\": \"能解释 repeat(auto-fit, minmax(...)) 如何计算重复次数并折叠空轨道，以及固定 240px 下限在窄容器下为何可能溢出、如何用 min(100%, 240px) 约束。\",\n      \"nodes\": [\"grid-auto-fit-repeat\", \"minmax-track-limit\"]\n    },\n    {\n      \"text\": \"能解释 minmax(0, 1fr) 只放开轨道下限、不消除一切溢出，并说明不可断行文字需另用 overflow-wrap:anywhere 或控制溢出。\",\n      \"nodes\": [\"minmax-zero-fr\", \"content-overflow-handling\"]\n    }\n  ],\n  \"knownMatches\": [\n    {\n      \"nodeId\": \"minmax-track-limit\",\n      \"excerpt\": \"我会 CSS 选择器、盒模型和基础媒体查询。\"\n    }\n  ]\n}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "title": "用 CSS Grid 做不溢出的响应式卡片列表",
+      "criterion": "在 180px 左右的小容器中，卡片列表不横向溢出，列数随容器宽度自动变化；能解释 repeat(auto-fit, minmax(...)) 如何计算重复次数并折叠空轨道，以及固定 240px 下限在窄容器下为何可能溢出、如何用 min(100%, 240px) 约束；能解释 minmax(0, 1fr) 只放开轨道下限、不消除一切溢出，并说明不可断行文字需另用 overflow-wrap:anywhere 或控制溢出",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "用 CSS Grid 做不溢出的响应式卡片列表",
+          "summary": "在 180px 左右的小容器中，卡片列表不横向溢出，列数随容器宽度自动变化；能解释 repeat(auto-fit, minmax(...)) 如何计算重复次数并折叠空轨道，以及固定 240px 下限在窄容器下为何可能溢出、如何用 min(100%, 240px) 约束；能解释 minmax(0, 1fr) 只放开轨道下限、不消除一切溢出，并说明不可断行文字需另用 overflow-wrap:anywhere 或控制溢出",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 CSS Grid 做不溢出的响应式卡片列表",
+          "position": {
+            "x": 228,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "grid-auto-fit-repeat",
+          "title": "repeat(auto-fit, …) 的重复次数计算",
+          "summary": "auto-fit 根据容器宽度与轨道尺寸计算能容纳的重复次数，并折叠空轨道，使卡片数量少时轨道拉伸、数量多时换行。它只负责“算几次、折叠空轨道”，不负责限制轨道下限。",
+          "reason": "不掌握它就无法让列数随容器和卡片数量自动变化，响应式布局无法成立。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要理解重复次数计算与空轨道折叠，配合一次小练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "repeat(auto-fit, …) 的重复次数计算",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "minmax-track-limit",
+          "title": "minmax(下限, 上限) 的轨道尺寸约束",
+          "summary": "minmax() 给轨道设下限和上限；固定下限（如 240px）在容器小于该下限时仍可能溢出，此时应改用 min(100%, 240px) 之类的下限约束，使轨道不超过容器。",
+          "reason": "不掌握轨道上下限的语义，就无法判断 180px 容器中固定 240px 下限为何溢出，也就写不出不溢出的 minmax 表达式。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念简单但需配合窄容器练习验证溢出。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "minmax(下限, 上限) 的轨道尺寸约束",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "minmax-zero-fr",
+          "title": "minmax(0, 1fr) 放开轨道下限",
+          "summary": "默认 1fr 的最小值受内容最小尺寸影响，长内容可能撑宽轨道；minmax(0, 1fr) 把轨道下限设为 0，使轨道可被压缩。它只放开轨道下限，不能保证不可断行文字不越过轨道。",
+          "reason": "不掌握它，轨道可能被内容撑开或无法均分剩余空间，卡片列表无法稳定不溢出。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解 fr 的隐含最小值并做一次对比练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "minmax(0, 1fr) 放开轨道下限",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "content-overflow-handling",
+          "title": "内容层面的溢出处理",
+          "summary": "轨道不溢出不等于文字不溢出：不可断行的长单词或 URL 仍可能越过轨道，需按内容需求使用 overflow-wrap:anywhere 或控制溢出。",
+          "reason": "不掌握它，卡片内容仍会突破轨道，目标中“不溢出”的检验无法通过。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解轨道溢出与内容溢出的区别并做一次长文本练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "内容层面的溢出处理",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "grid-auto-fit-repeat",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会计算重复次数和折叠空轨道，列数就无法随容器与卡片数量自适应，目标无法通过检验。"
+        },
+        {
+          "source": "minmax-track-limit",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不理解轨道上下限与固定下限的溢出风险，窄容器下卡片会溢出，目标无法通过检验。"
+        },
+        {
+          "source": "minmax-zero-fr",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不放开轨道下限，轨道可能被内容撑宽或无法均分，布局无法稳定不溢出。"
+        },
+        {
+          "source": "content-overflow-handling",
+          "target": "goal",
+          "relation": "required",
+          "reason": "只限制轨道而不管内容，不可断行文字仍会越过轨道，不溢出的检验无法通过。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "minmax-track-limit",
+          "excerpt": "我会 CSS 选择器、盒模型和基础媒体查询。"
+        }
+      ]
+    }
+  },
+  "route": {
+    "ids": [
+      "grid-auto-fit-repeat",
+      "minmax-track-limit",
+      "minmax-zero-fr",
+      "content-overflow-handling"
+    ],
+    "titles": [
+      "repeat(auto-fit, …) 的重复次数计算",
+      "minmax(下限, 上限) 的轨道尺寸约束",
+      "minmax(0, 1fr) 放开轨道下限",
+      "内容层面的溢出处理"
+    ],
+    "cost": [
+      20,
+      40
+    ],
+    "choices": []
+  }
+}

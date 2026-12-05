@@ -1,0 +1,86 @@
+{
+  "sqlEngine": "SQLite 本地可执行对照，同一项 SQL 语义另核对 PostgreSQL 官方文档",
+  "SQL": {
+    "rows": [
+      {
+        "customer": "A",
+        "orderId": 1
+      },
+      {
+        "customer": "A",
+        "orderId": 2
+      },
+      {
+        "customer": "B",
+        "orderId": 3
+      },
+      {
+        "customer": "C",
+        "orderId": null
+      }
+    ],
+    "countByCustomer": [
+      {
+        "customer": "A",
+        "rows": 2,
+        "orders": 2
+      },
+      {
+        "customer": "B",
+        "rows": 1,
+        "orders": 1
+      },
+      {
+        "customer": "C",
+        "rows": 1,
+        "orders": 0
+      }
+    ],
+    "isNull": [
+      {
+        "customer": "C"
+      }
+    ],
+    "equalNull": []
+  },
+  "CSS": [
+    {
+      "columns": "repeat(auto-fit,minmax(240px,1fr))",
+      "track": "240px",
+      "clientWidth": 180,
+      "scrollWidth": 240
+    },
+    {
+      "columns": "repeat(auto-fit,minmax(min(100%,240px),1fr))",
+      "track": "180px",
+      "clientWidth": 180,
+      "scrollWidth": 180
+    },
+    {
+      "columns": "minmax(0,1fr)",
+      "track": "180px",
+      "clientWidth": 180,
+      "scrollWidth": 792
+    },
+    {
+      "columns": "minmax(0,1fr)",
+      "track": "180px",
+      "clientWidth": 180,
+      "scrollWidth": 180
+    }
+  ],
+  "Dijkstra": {
+    "edges": [
+      "A→B 10",
+      "A→C 2",
+      "C→B 2"
+    ],
+    "bfsPath": "A→B，1 条边，总代价 10",
+    "updates": [
+      "A 初始化为 0",
+      "松弛 A 后 B=10，C=2",
+      "线性扫描取 C，松弛 C→B 后 B=4"
+    ],
+    "cheapestPath": "A→C→B，总代价 4"
+  }
+}

@@ -1,0 +1,780 @@
+{
+  "key": "http",
+  "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+  "known": "我理解 HTTP 请求、响应与头字段。",
+  "attempts": [
+    {
+      "status": 200,
+      "ms": 19186,
+      "body": {
+        "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+        "criterion": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "goal",
+            "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+            "summary": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+            "position": {
+              "x": 684,
+              "y": 0
+            },
+            "depth": 0
+          },
+          {
+            "id": "freshness-lifetime",
+            "title": "新鲜度与 max-age 有效期",
+            "summary": "max-age=N 表示响应在生成后的 N 秒内是新鲜的，期间可直接复用缓存副本而无需向服务器确认。",
+            "reason": "判断能否直接复用缓存的核心依据。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需理解时间计算与缓存年龄概念。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "新鲜度与 max-age 有效期",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "direct-reuse",
+            "title": "直接复用缓存的判定",
+            "summary": "在 max-age 未过期且没有 no-store、no-cache 等强制限制时，浏览器不发请求，直接返回本地缓存的响应。",
+            "reason": "这是目标中与再验证相对的第一种处理路径。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需要在具体响应头上练习判断。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "直接复用缓存的判定",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "etag-validator",
+            "title": "ETag 与 If-None-Match 条件请求",
+            "summary": "ETag 是服务器给响应版本打的标识；缓存过期后浏览器带 If-None-Match: <ETag> 发起条件请求，让服务器判断资源是否变化。",
+            "reason": "这是触发 304 路径的必要机制。",
+            "cost": [
+              10,
+              15
+            ],
+            "costReason": "涉及请求头与响应头之间的对应关系。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "ETag 与 If-None-Match 条件请求",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 126
+            }
+          },
+          {
+            "id": "not-modified-304",
+            "title": "304 Not Modified 的处理",
+            "summary": "服务器认为资源未变时返回 304，无响应体，浏览器直接用本地缓存并更新其新鲜度信息。",
+            "reason": "这是目标中再验证后的关键结果，区别于 200 重新下载。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需要区分 304 与 200 的行为差异。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "304 Not Modified 的处理",
+            "depth": 0,
+            "position": {
+              "x": 456,
+              "y": 0
+            }
+          },
+          {
+            "id": "stale-revalidation",
+            "title": "过期后必须再验证的情形",
+            "summary": "max-age 过期或为 0，或响应带 no-cache 时，缓存不能直接复用，必须发起再验证请求。",
+            "reason": "这是从直接复用切换到 If-None-Match 再验证的判断条件。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需结合 max-age 与 no-cache 一起判断。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "过期后必须再验证的情形",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          }
+        ],
+        "edges": [
+          {
+            "source": "freshness-lifetime",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不理解 max-age 有效期就无法判断能否直接复用缓存。"
+          },
+          {
+            "source": "etag-validator",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不会生成 If-None-Match 就无法完成再验证流程。"
+          },
+          {
+            "source": "not-modified-304",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不知道 304 的语义就会把再验证结果误判为重新下载。"
+          },
+          {
+            "source": "direct-reuse",
+            "target": "goal",
+            "relation": "required",
+            "reason": "无法识别直接复用路径，就谈不上与再验证路径区分。"
+          },
+          {
+            "source": "stale-revalidation",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不知道何时必须再验证，会错误地继续使用过期缓存或多余请求。"
+          },
+          {
+            "source": "freshness-lifetime",
+            "target": "direct-reuse",
+            "relation": "required",
+            "reason": "直接复用的前提是确认响应仍处于新鲜期。"
+          },
+          {
+            "source": "stale-revalidation",
+            "target": "etag-validator",
+            "relation": "required",
+            "reason": "需要再验证时才会携带 If-None-Match 发起条件请求。"
+          },
+          {
+            "source": "etag-validator",
+            "target": "not-modified-304",
+            "relation": "required",
+            "reason": "304 是条件请求的响应结果，缺少条件请求就无法产生该结果。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "etag-validator",
+            "excerpt": "我理解 HTTP 请求、响应与头字段。"
+          }
+        ]
+      }
+    }
+  ],
+  "initial": {
+    "id": "ac874f04-828f-49da-a03b-7ee78e8d657f",
+    "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+    "known": "我理解 HTTP 请求、响应与头字段。",
+    "graph": {
+      "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+      "criterion": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+          "summary": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "freshness-lifetime",
+          "title": "新鲜度与 max-age 有效期",
+          "summary": "max-age=N 表示响应在生成后的 N 秒内是新鲜的，期间可直接复用缓存副本而无需向服务器确认。",
+          "reason": "判断能否直接复用缓存的核心依据。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解时间计算与缓存年龄概念。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "新鲜度与 max-age 有效期",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "direct-reuse",
+          "title": "直接复用缓存的判定",
+          "summary": "在 max-age 未过期且没有 no-store、no-cache 等强制限制时，浏览器不发请求，直接返回本地缓存的响应。",
+          "reason": "这是目标中与再验证相对的第一种处理路径。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要在具体响应头上练习判断。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "直接复用缓存的判定",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "etag-validator",
+          "title": "ETag 与 If-None-Match 条件请求",
+          "summary": "ETag 是服务器给响应版本打的标识；缓存过期后浏览器带 If-None-Match: <ETag> 发起条件请求，让服务器判断资源是否变化。",
+          "reason": "这是触发 304 路径的必要机制。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "涉及请求头与响应头之间的对应关系。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "ETag 与 If-None-Match 条件请求",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "not-modified-304",
+          "title": "304 Not Modified 的处理",
+          "summary": "服务器认为资源未变时返回 304，无响应体，浏览器直接用本地缓存并更新其新鲜度信息。",
+          "reason": "这是目标中再验证后的关键结果，区别于 200 重新下载。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要区分 304 与 200 的行为差异。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "304 Not Modified 的处理",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "stale-revalidation",
+          "title": "过期后必须再验证的情形",
+          "summary": "max-age 过期或为 0，或响应带 no-cache 时，缓存不能直接复用，必须发起再验证请求。",
+          "reason": "这是从直接复用切换到 If-None-Match 再验证的判断条件。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需结合 max-age 与 no-cache 一起判断。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "过期后必须再验证的情形",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "freshness-lifetime",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不理解 max-age 有效期就无法判断能否直接复用缓存。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会生成 If-None-Match 就无法完成再验证流程。"
+        },
+        {
+          "source": "not-modified-304",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不知道 304 的语义就会把再验证结果误判为重新下载。"
+        },
+        {
+          "source": "direct-reuse",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法识别直接复用路径，就谈不上与再验证路径区分。"
+        },
+        {
+          "source": "stale-revalidation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不知道何时必须再验证，会错误地继续使用过期缓存或多余请求。"
+        },
+        {
+          "source": "freshness-lifetime",
+          "target": "direct-reuse",
+          "relation": "required",
+          "reason": "直接复用的前提是确认响应仍处于新鲜期。"
+        },
+        {
+          "source": "stale-revalidation",
+          "target": "etag-validator",
+          "relation": "required",
+          "reason": "需要再验证时才会携带 If-None-Match 发起条件请求。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "not-modified-304",
+          "relation": "required",
+          "reason": "304 是条件请求的响应结果，缺少条件请求就无法产生该结果。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "etag-validator",
+          "excerpt": "我理解 HTTP 请求、响应与头字段。"
+        }
+      ]
+    },
+    "declared": [],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+          "originalKnown": "我理解 HTTP 请求、响应与头字段。",
+          "candidates": [
+            {
+              "nodeId": "etag-validator",
+              "excerpt": "我理解 HTTP 请求、响应与头字段。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "freshness-lifetime",
+                "title": "新鲜度与 max-age 有效期"
+              },
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "freshness-lifetime",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "freshness-lifetime",
+                "title": "新鲜度与 max-age 有效期"
+              },
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "freshness-lifetime",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:42:46.839Z"
+      }
+    ]
+  },
+  "adjusted": {
+    "id": "ac874f04-828f-49da-a03b-7ee78e8d657f",
+    "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+    "known": "我理解 HTTP 请求、响应与头字段。",
+    "graph": {
+      "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+      "criterion": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+          "summary": "能独立为给定响应头判断：在 max-age 未过期且无 no-store/no-cache 限制时直接复用缓存不发请求；在 max-age 过期或为 0 时携带 If-None-Match，收到 304 则复用本地副本且不读取响应体，收到 200 则用新响应替换缓存并更新 ETag。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "理解 Cache-Control max-age 与 ETag：缓存直接复用与条件再验证",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "freshness-lifetime",
+          "title": "新鲜度与 max-age 有效期",
+          "summary": "max-age=N 表示响应在生成后的 N 秒内是新鲜的，期间可直接复用缓存副本而无需向服务器确认。",
+          "reason": "判断能否直接复用缓存的核心依据。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解时间计算与缓存年龄概念。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "新鲜度与 max-age 有效期",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "direct-reuse",
+          "title": "直接复用缓存的判定",
+          "summary": "在 max-age 未过期且没有 no-store、no-cache 等强制限制时，浏览器不发请求，直接返回本地缓存的响应。",
+          "reason": "这是目标中与再验证相对的第一种处理路径。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要在具体响应头上练习判断。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "直接复用缓存的判定",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "etag-validator",
+          "title": "ETag 与 If-None-Match 条件请求",
+          "summary": "ETag 是服务器给响应版本打的标识；缓存过期后浏览器带 If-None-Match: <ETag> 发起条件请求，让服务器判断资源是否变化。",
+          "reason": "这是触发 304 路径的必要机制。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "涉及请求头与响应头之间的对应关系。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "ETag 与 If-None-Match 条件请求",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "not-modified-304",
+          "title": "304 Not Modified 的处理",
+          "summary": "服务器认为资源未变时返回 304，无响应体，浏览器直接用本地缓存并更新其新鲜度信息。",
+          "reason": "这是目标中再验证后的关键结果，区别于 200 重新下载。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要区分 304 与 200 的行为差异。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "304 Not Modified 的处理",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "stale-revalidation",
+          "title": "过期后必须再验证的情形",
+          "summary": "max-age 过期或为 0，或响应带 no-cache 时，缓存不能直接复用，必须发起再验证请求。",
+          "reason": "这是从直接复用切换到 If-None-Match 再验证的判断条件。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需结合 max-age 与 no-cache 一起判断。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "过期后必须再验证的情形",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "freshness-lifetime",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不理解 max-age 有效期就无法判断能否直接复用缓存。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会生成 If-None-Match 就无法完成再验证流程。"
+        },
+        {
+          "source": "not-modified-304",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不知道 304 的语义就会把再验证结果误判为重新下载。"
+        },
+        {
+          "source": "direct-reuse",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法识别直接复用路径，就谈不上与再验证路径区分。"
+        },
+        {
+          "source": "stale-revalidation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不知道何时必须再验证，会错误地继续使用过期缓存或多余请求。"
+        },
+        {
+          "source": "freshness-lifetime",
+          "target": "direct-reuse",
+          "relation": "required",
+          "reason": "直接复用的前提是确认响应仍处于新鲜期。"
+        },
+        {
+          "source": "stale-revalidation",
+          "target": "etag-validator",
+          "relation": "required",
+          "reason": "需要再验证时才会携带 If-None-Match 发起条件请求。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "not-modified-304",
+          "relation": "required",
+          "reason": "304 是条件请求的响应结果，缺少条件请求就无法产生该结果。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "etag-validator",
+          "excerpt": "我理解 HTTP 请求、响应与头字段。"
+        }
+      ]
+    },
+    "declared": [
+      "freshness-lifetime"
+    ],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+          "originalKnown": "我理解 HTTP 请求、响应与头字段。",
+          "candidates": [
+            {
+              "nodeId": "etag-validator",
+              "excerpt": "我理解 HTTP 请求、响应与头字段。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "freshness-lifetime",
+                "title": "新鲜度与 max-age 有效期"
+              },
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "freshness-lifetime",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "freshness-lifetime",
+                "title": "新鲜度与 max-age 有效期"
+              },
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "freshness-lifetime",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:42:46.839Z"
+      },
+      {
+        "action": "调整已有知识",
+        "detail": {
+          "id": "freshness-lifetime",
+          "before": {
+            "nodes": [
+              {
+                "id": "freshness-lifetime",
+                "title": "新鲜度与 max-age 有效期"
+              },
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "freshness-lifetime",
+            "choices": []
+          },
+          "after": {
+            "nodes": [
+              {
+                "id": "stale-revalidation",
+                "title": "过期后必须再验证的情形"
+              },
+              {
+                "id": "etag-validator",
+                "title": "ETag 与 If-None-Match 条件请求"
+              },
+              {
+                "id": "not-modified-304",
+                "title": "304 Not Modified 的处理"
+              },
+              {
+                "id": "direct-reuse",
+                "title": "直接复用缓存的判定"
+              }
+            ],
+            "cost": [
+              25,
+              45
+            ],
+            "nextId": "stale-revalidation",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:42:47.401Z"
+      }
+    ]
+  },
+  "errors": []
+}

@@ -1,0 +1,275 @@
+{
+  "input": {
+    "goal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+    "known": "我已会 SELECT、WHERE 和主键。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"title\":\"用 LEFT JOIN 找出从未下单的客户并理解一对多对行数与计数的影响\",\"checks\":[{\"text\":\"写出一个基于 LEFT JOIN 与 IS NULL 的查询，返回从未下单的客户，并说明补行如何使这些客户仍出现在结果中\",\"nodes\":[\"left-join\",\"null-padded-row\",\"match-key-not-null\"]},{\"text\":\"对一个下多单的客户，说明 LEFT JOIN 后行数变为匹配右行数、零匹配保留一行，并解释 WHERE 在连接后仍可删除左表行\",\"nodes\":[\"left-join\",\"null-padded-row\",\"where-after-join\"]},{\"text\":\"对同一批数据分别用 COUNT(*) 与 COUNT(右侧主键) 统计，解释补行的 NULL 只被后者忽略\",\"nodes\":[\"count-star\",\"count-right-key\"]}],\"nodes\":[{\"id\":\"left-join\",\"title\":\"LEFT JOIN 语义\",\"summary\":\"以左表每行为基准连接右表：有匹配则展开为对应多行，无匹配也保留左行并补 NULL；它改变的是连接结果的行集合，而不是左表的完整性\",\"reason\":\"这是找出从未下单客户并解释行数变化的核心机制\",\"cost\":[10,15],\"costReason\":\"需理解保留左行与展开匹配两个侧面，并做一次小查询练习\"},{\"id\":\"null-padded-row\",\"title\":\"零匹配补 NULL 行\",\"summary\":\"LEFT JOIN 对没有匹配右行的左行输出一条右表列全为 NULL 的补行，行数取 max(1, 匹配右行数)\",\"reason\":\"从未下单的客户正是靠这条 NULL 补行留在结果里\",\"cost\":[5,10],\"costReason\":\"概念直观，配合一条查询观察 NULL 即可\"},{\"id\":\"match-key-not-null\",\"title\":\"用非空匹配键筛未匹配\",\"summary\":\"在普通等值连接下，未匹配行的右侧连接键为 NULL；检查匹配时保证非空的右侧主键 IS NULL 即可筛出从未下单的客户\",\"reason\":\"这是把补行转化为“从未下单”判定条件的操作\",\"cost\":[5,10],\"costReason\":\"需理解为何用右表主键而非任意可空列，并写一次 IS NULL 过滤\"},{\"id\":\"where-after-join\",\"title\":\"WHERE 在连接后生效\",\"summary\":\"LEFT JOIN 先产生含补行的连接结果，随后 WHERE 再对其过滤，因此 WHERE 条件可以删除左表行，也可把外连接效果变成类似内连接\",\"reason\":\"筛选未匹配项以及在 ON 与 WHERE 中放条件的区别都依赖这一点\",\"cost\":[5,10],\"costReason\":\"需区分 ON 与 WHERE 的求值位置，做一个对照小练习\"},{\"id\":\"one-to-many-expansion\",\"title\":\"一对多导致行数膨胀\",\"summary\":\"一个客户对应多张订单时，LEFT JOIN 输出行数按匹配订单数展开，客户行被复制，因此直接计数会重复统计客户\",\"reason\":\"这是解释一对多订单为何改变行数和计数的关键\",\"cost\":[5,10],\"costReason\":\"结合具体数据手工推演一次行数即可理解\"},{\"id\":\"count-star\",\"title\":\"COUNT(*) 统计行数\",\"summary\":\"COUNT(*) 统计连接结果中的行，包含右表列为 NULL 的补行，因此会把未下单客户计为 1 行、把多单客户按其订单数计多行\",\"reason\":\"用于说明补行与一对多展开对计数结果的影响\",\"cost\":[5,10],\"costReason\":\"与 COUNT(右侧主键) 对照做一次计数练习\"},{\"id\":\"count-right-key\",\"title\":\"COUNT(右侧主键) 忽略 NULL\",\"summary\":\"COUNT(右侧主键) 只统计非 NULL 值，LEFT JOIN 的补行不计入，多单客户按其订单数计入，从而区分补行与真实匹配\",\"reason\":\"与 COUNT(*) 对比可准确解释一对多与补行对计数的影响\",\"cost\":[5,10],\"costReason\":\"需理解聚合函数对 NULL 的处理并做一次对比查询\"}],\"edges\":[{\"source\":\"left-join\",\"target\":\"null-padded-row\",\"relation\":\"required\",\"reason\":\"不理解 LEFT JOIN 的保留左行语义就无法解释补 NULL 行的来源\"},{\"source\":\"null-padded-row\",\"target\":\"match-key-not-null\",\"relation\":\"required\",\"reason\":\"不知道未匹配行右侧键为 NULL，就无法可靠地筛出从未下单客户\"},{\"source\":\"match-key-not-null\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"缺少未匹配判定条件，查询无法返回从未下单的客户\"},{\"source\":\"where-after-join\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不能说明 WHERE 在连接后过滤，就无法解释条件位置对结果的影响\"},{\"source\":\"one-to-many-expansion\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不掌握一对多展开，就无法解释行数为何变化\"},{\"source\":\"one-to-many-expansion\",\"target\":\"count-star\",\"relation\":\"required\",\"reason\":\"不理解行数膨胀就无法解释 COUNT(*) 的计数结果\"},{\"source\":\"null-padded-row\",\"target\":\"count-star\",\"relation\":\"required\",\"reason\":\"不识别补行，就无法解释 COUNT(*) 为何计入未下单客户\"},{\"source\":\"count-star\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"目标是解释计数变化，缺少对 COUNT(*) 的理解则无法完成\"},{\"source\":\"null-padded-row\",\"target\":\"count-right-key\",\"relation\":\"required\",\"reason\":\"不理解补行为 NULL，就无法解释右侧主键计数忽略未匹配行\"},{\"source\":\"count-right-key\",\"target\":\"count-star\",\"relation\":\"suggested\",\"reason\":\"作为对照可加深对计数差异的理解，但单独理解 COUNT(*) 也能解释部分计数现象\"},{\"source\":\"count-right-key\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"区分补行与真实匹配的计数需要理解右侧主键计数忽略 NULL\"}],\"knownMatches\":[{\"nodeId\":\"where-after-join\",\"excerpt\":\"我已会 SELECT、WHERE 和主键\"}]}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "title": "用 LEFT JOIN 找出从未下单的客户并理解一对多对行数与计数的影响",
+      "criterion": "写出一个基于 LEFT JOIN 与 IS NULL 的查询，返回从未下单的客户，并说明补行如何使这些客户仍出现在结果中。对一个下多单的客户，说明 LEFT JOIN 后行数变为匹配右行数、零匹配保留一行，并解释 WHERE 在连接后仍可删除左表行。对同一批数据分别用 COUNT(*) 与 COUNT(右侧主键) 统计，解释补行的 NULL 只被后者忽略",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "left-join",
+          "title": "LEFT JOIN 语义",
+          "summary": "以左表每行为基准连接右表：有匹配则展开为对应多行，无匹配也保留左行并补 NULL；它改变的是连接结果的行集合，而不是左表的完整性",
+          "reason": "这是找出从未下单客户并解释行数变化的核心机制",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需理解保留左行与展开匹配两个侧面，并做一次小查询练习",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "LEFT JOIN 语义",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "null-padded-row",
+          "title": "零匹配补 NULL 行",
+          "summary": "LEFT JOIN 对没有匹配右行的左行输出一条右表列全为 NULL 的补行，行数取 max(1, 匹配右行数)",
+          "reason": "从未下单的客户正是靠这条 NULL 补行留在结果里",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念直观，配合一条查询观察 NULL 即可",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "零匹配补 NULL 行",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "match-key-not-null",
+          "title": "用非空匹配键筛未匹配",
+          "summary": "在普通等值连接下，未匹配行的右侧连接键为 NULL；检查匹配时保证非空的右侧主键 IS NULL 即可筛出从未下单的客户",
+          "reason": "这是把补行转化为“从未下单”判定条件的操作",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解为何用右表主键而非任意可空列，并写一次 IS NULL 过滤",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "用非空匹配键筛未匹配",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "where-after-join",
+          "title": "WHERE 在连接后生效",
+          "summary": "LEFT JOIN 先产生含补行的连接结果，随后 WHERE 再对其过滤，因此 WHERE 条件可以删除左表行，也可把外连接效果变成类似内连接",
+          "reason": "筛选未匹配项以及在 ON 与 WHERE 中放条件的区别都依赖这一点",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需区分 ON 与 WHERE 的求值位置，做一个对照小练习",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "WHERE 在连接后生效",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "one-to-many-expansion",
+          "title": "一对多导致行数膨胀",
+          "summary": "一个客户对应多张订单时，LEFT JOIN 输出行数按匹配订单数展开，客户行被复制，因此直接计数会重复统计客户",
+          "reason": "这是解释一对多订单为何改变行数和计数的关键",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "结合具体数据手工推演一次行数即可理解",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "一对多导致行数膨胀",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "count-star",
+          "title": "COUNT(*) 统计行数",
+          "summary": "COUNT(*) 统计连接结果中的行，包含右表列为 NULL 的补行，因此会把未下单客户计为 1 行、把多单客户按其订单数计多行",
+          "reason": "用于说明补行与一对多展开对计数结果的影响",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "与 COUNT(右侧主键) 对照做一次计数练习",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "COUNT(*) 统计行数",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 126
+          }
+        },
+        {
+          "id": "count-right-key",
+          "title": "COUNT(右侧主键) 忽略 NULL",
+          "summary": "COUNT(右侧主键) 只统计非 NULL 值，LEFT JOIN 的补行不计入，多单客户按其订单数计入，从而区分补行与真实匹配",
+          "reason": "与 COUNT(*) 对比可准确解释一对多与补行对计数的影响",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解聚合函数对 NULL 的处理并做一次对比查询",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "COUNT(右侧主键) 忽略 NULL",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 252
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 LEFT JOIN 找出从未下单的客户并理解一对多对行数与计数的影响",
+          "summary": "写出一个基于 LEFT JOIN 与 IS NULL 的查询，返回从未下单的客户，并说明补行如何使这些客户仍出现在结果中。对一个下多单的客户，说明 LEFT JOIN 后行数变为匹配右行数、零匹配保留一行，并解释 WHERE 在连接后仍可删除左表行。对同一批数据分别用 COUNT(*) 与 COUNT(右侧主键) 统计，解释补行的 NULL 只被后者忽略",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 LEFT JOIN 找出从未下单的客户并理解一对多对行数与计数的影响",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "left-join",
+          "target": "null-padded-row",
+          "relation": "required",
+          "reason": "不理解 LEFT JOIN 的保留左行语义就无法解释补 NULL 行的来源"
+        },
+        {
+          "source": "null-padded-row",
+          "target": "match-key-not-null",
+          "relation": "required",
+          "reason": "不知道未匹配行右侧键为 NULL，就无法可靠地筛出从未下单客户"
+        },
+        {
+          "source": "match-key-not-null",
+          "target": "goal",
+          "relation": "required",
+          "reason": "缺少未匹配判定条件，查询无法返回从未下单的客户"
+        },
+        {
+          "source": "where-after-join",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不能说明 WHERE 在连接后过滤，就无法解释条件位置对结果的影响"
+        },
+        {
+          "source": "one-to-many-expansion",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不掌握一对多展开，就无法解释行数为何变化"
+        },
+        {
+          "source": "one-to-many-expansion",
+          "target": "count-star",
+          "relation": "required",
+          "reason": "不理解行数膨胀就无法解释 COUNT(*) 的计数结果"
+        },
+        {
+          "source": "null-padded-row",
+          "target": "count-star",
+          "relation": "required",
+          "reason": "不识别补行，就无法解释 COUNT(*) 为何计入未下单客户"
+        },
+        {
+          "source": "count-star",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标是解释计数变化，缺少对 COUNT(*) 的理解则无法完成"
+        },
+        {
+          "source": "null-padded-row",
+          "target": "count-right-key",
+          "relation": "required",
+          "reason": "不理解补行为 NULL，就无法解释右侧主键计数忽略未匹配行"
+        },
+        {
+          "source": "count-right-key",
+          "target": "count-star",
+          "relation": "suggested",
+          "reason": "作为对照可加深对计数差异的理解，但单独理解 COUNT(*) 也能解释部分计数现象"
+        },
+        {
+          "source": "count-right-key",
+          "target": "goal",
+          "relation": "required",
+          "reason": "区分补行与真实匹配的计数需要理解右侧主键计数忽略 NULL"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "where-after-join",
+          "excerpt": "我已会 SELECT、WHERE 和主键"
+        }
+      ]
+    }
+  },
+  "route": {
+    "ids": [
+      "left-join",
+      "null-padded-row",
+      "match-key-not-null",
+      "where-after-join",
+      "one-to-many-expansion",
+      "count-star",
+      "count-right-key"
+    ],
+    "titles": [
+      "LEFT JOIN 语义",
+      "零匹配补 NULL 行",
+      "用非空匹配键筛未匹配",
+      "WHERE 在连接后生效",
+      "一对多导致行数膨胀",
+      "COUNT(*) 统计行数",
+      "COUNT(右侧主键) 忽略 NULL"
+    ],
+    "cost": [
+      40,
+      75
+    ],
+    "choices": []
+  }
+}

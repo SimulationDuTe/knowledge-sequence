@@ -1,0 +1,432 @@
+{
+  "mode": "maps",
+  "inputs": [
+    {
+      "key": "css",
+      "input": {
+        "goal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+        "known": "我会 CSS 选择器、盒模型和基础媒体查询。"
+      }
+    },
+    {
+      "key": "dijkstra",
+      "input": {
+        "goal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+        "known": "我会 BFS、队列、数组和基本循环。"
+      }
+    }
+  ],
+  "results": [
+    {
+      "key": "css",
+      "attempt": 1,
+      "status": 429,
+      "data": {
+        "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+      }
+    },
+    {
+      "key": "css",
+      "elapsedMs": 31078,
+      "status": 200,
+      "data": {
+        "title": "用 CSS Grid 构建不溢出的响应式卡片列表",
+        "criterion": "能够在浏览器中写出一个卡片列表：多列自适应排列、窗口缩放时卡片不横向溢出、在窄屏下正确回退为单列；并能用自己的话说明 repeat(auto-fit, minmax(...)) 解决的是列数与自适应换列问题、minmax(0, 1fr) 解决的是 1fr 最小内容约束导致的溢出问题，且指出两者各自的作用范围与局限。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "goal",
+            "title": "用 CSS Grid 构建不溢出的响应式卡片列表",
+            "summary": "能够在浏览器中写出一个卡片列表：多列自适应排列、窗口缩放时卡片不横向溢出、在窄屏下正确回退为单列；并能用自己的话说明 repeat(auto-fit, minmax(...)) 解决的是列数与自适应换列问题、minmax(0, 1fr) 解决的是 1fr 最小内容约束导致的溢出问题，且指出两者各自的作用范围与局限。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "用 CSS Grid 构建不溢出的响应式卡片列表",
+            "position": {
+              "x": 456,
+              "y": 0
+            },
+            "depth": 0
+          },
+          {
+            "id": "grid-container",
+            "title": "Grid 容器与轨道定义",
+            "summary": "用 display: grid 建立网格容器，通过 grid-template-columns 声明列轨道；理解容器负责划分列，子项按轨道自动放置。",
+            "reason": "没有网格容器和列轨道，就不存在任何自动排列的卡片列，无法通过目标检验。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "初次理解容器/轨道概念并写一个小例子。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "Grid 容器与轨道定义",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "fr-unit",
+            "title": "fr 单位与可用空间分配",
+            "summary": "fr 表示对容器剩余可用空间的份额；多列同 fr 时按比例分配，但 fr 轨道的最小值默认受内容最小尺寸约束。",
+            "reason": "minmax(0, 1fr) 的 1fr 部分直接依赖对 fr 分配机制的理解，不理解就无法解释溢出成因。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "概念小、需一次对比实验体会分配效果。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "fr 单位与可用空间分配",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          },
+          {
+            "id": "auto-fit",
+            "title": "auto-fit 与列数自适应",
+            "summary": "auto-fit 会按可用宽度尽可能多地生成列，并折叠空轨道，使列数随容器宽度自动增减。",
+            "reason": "它决定卡片列数能否随视口变化，是响应式排列的必要组成。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "概念直观，需一次缩放观察。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "auto-fit 与列数自适应",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 252
+            }
+          },
+          {
+            "id": "minmax",
+            "title": "minmax() 与最小/最大轨道尺寸",
+            "summary": "minmax(min, max) 为轨道设定尺寸区间；在 auto-fit 中常写作 minmax(最小卡片宽, 1fr)，实现“每列不小于某宽度、剩余空间均分”。",
+            "reason": "没有 minmax 就无法给每列设下限，卡片宽度不受控，无法得到稳定自适应列。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需理解两参数含义并做一次改值对比。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "minmax() 与最小/最大轨道尺寸",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 378
+            }
+          },
+          {
+            "id": "minmax-zero",
+            "title": "minmax(0, 1fr) 消除最小内容溢出",
+            "summary": "1fr 的最小值默认为 auto，会被子项最小内容宽度撑开；写成 minmax(0, 1fr) 把最小值改为 0，使轨道可在空间不足时收缩。",
+            "reason": "这是解释并实际消除溢出的关键，缺少它卡片仍可能横向溢出，无法通过目标检验。",
+            "cost": [
+              10,
+              15
+            ],
+            "costReason": "涉及 fr 隐含最小值这一反直觉机制，需实验对照。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "minmax(0, 1fr) 消除最小内容溢出",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "grid-gap",
+            "title": "gap 与卡片间距",
+            "summary": "用 gap 设置行列间距，避免用 margin 手动挤位导致宽度计算混乱。",
+            "reason": "卡片列表需要间距；但它不决定是否溢出，属于实现细节而非通过检验的必要条件。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "单个属性，一次小练习即可。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "gap 与卡片间距",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 504
+            }
+          },
+          {
+            "id": "overflow-diagnosis",
+            "title": "溢出定位与排查",
+            "summary": "用 DevTools 检查元素实际宽度、轨道尺寸和最小内容宽度，判断溢出源于轨道最小值还是子项自身尺寸。",
+            "reason": "能把“看不出来为什么溢出”转化为可验证的判断，支撑对 minmax(0, 1fr) 作用范围的解释。",
+            "cost": [
+              10,
+              15
+            ],
+            "costReason": "需要实际操作开发者工具并对照修改前后。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "溢出定位与排查",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 630
+            }
+          }
+        ],
+        "edges": [
+          {
+            "source": "grid-container",
+            "target": "goal",
+            "relation": "required",
+            "reason": "没有网格容器与列轨道，卡片无法按列自适应排列，直接无法通过目标检验。"
+          },
+          {
+            "source": "fr-unit",
+            "target": "minmax-zero",
+            "relation": "required",
+            "reason": "不理解 fr 的分配与隐含最小值，就无法写出并解释 minmax(0, 1fr) 为何能解决溢出。"
+          },
+          {
+            "source": "auto-fit",
+            "target": "goal",
+            "relation": "required",
+            "reason": "列数不能随宽度自动增减，就不满足响应式卡片列表的要求。"
+          },
+          {
+            "source": "minmax",
+            "target": "goal",
+            "relation": "required",
+            "reason": "缺少轨道尺寸区间设定，卡片宽度无法稳定，自适应列不可控。"
+          },
+          {
+            "source": "minmax-zero",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不处理 1fr 的最小内容约束，窄容器下仍会横向溢出，无法通过检验。"
+          },
+          {
+            "source": "grid-gap",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "间距是体验优化，缺少它列表仍可正常显示且不溢出。"
+          },
+          {
+            "source": "overflow-diagnosis",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "排查手段帮助验证与解释，但不影响最终布局能否成立。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "grid-container",
+            "excerpt": "我会 CSS 选择器、盒模型和基础媒体查询。"
+          }
+        ]
+      }
+    },
+    {
+      "key": "dijkstra",
+      "elapsedMs": 12426,
+      "status": 200,
+      "data": {
+        "title": "Dijkstra 最短路径算法：从 BFS 到距离松弛",
+        "criterion": "能在非负带权图上正确手算一次 Dijkstra 距离松弛并给出最短路径；能解释非负权重下 Dijkstra 的正确性依据，并说明普通 BFS 为何不适用；能在代码中实现优先队列版本并处理已确定与待松弛节点。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "goal",
+            "title": "Dijkstra 最短路径算法：从 BFS 到距离松弛",
+            "summary": "能在非负带权图上正确手算一次 Dijkstra 距离松弛并给出最短路径；能解释非负权重下 Dijkstra 的正确性依据，并说明普通 BFS 为何不适用；能在代码中实现优先队列版本并处理已确定与待松弛节点。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "Dijkstra 最短路径算法：从 BFS 到距离松弛",
+            "position": {
+              "x": 228,
+              "y": 0
+            },
+            "depth": 0
+          },
+          {
+            "id": "weighted-graph-model",
+            "title": "带权图的表示",
+            "summary": "用邻接表或边列表表示顶点与带权边，区分无权图（边权视为 1）与带权图，明确边权非负的前提。",
+            "reason": "Dijkstra 的输入是非负带权图，先要能把图及其边权正确建模，否则无法进行距离计算。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "初学者理解邻接表结构与边权含义并做一次建图练习约需此时长。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "带权图的表示",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "bfs-vs-dijkstra",
+            "title": "BFS 与 Dijkstra 的适用边界",
+            "summary": "BFS 按层扩展，只在边权相等（无权或等权）时保证最短路径；边权不等时层数少不等于距离短，因此 BFS 不能直接用于非负带权图。",
+            "reason": "目标明确要求解释为什么不能直接用普通 BFS，这是完成标准的一部分。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需要对比两种扩展顺序并构造反例，理解成本中等。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "BFS 与 Dijkstra 的适用边界",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          },
+          {
+            "id": "distance-relaxation",
+            "title": "距离松弛操作",
+            "summary": "维护 dist 数组，对边 (u,v,w) 判断 dist[u]+w < dist[v] 时更新 dist[v] 并记录前驱，这是 Dijkstra 的核心步骤。",
+            "reason": "目标要求能手算一次距离松弛，松弛是 Dijkstra 每轮的基本操作。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "理解不等式判断与前驱记录，并手算一次小图约需此时长。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "距离松弛操作",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 252
+            }
+          },
+          {
+            "id": "greedy-selection",
+            "title": "最小距离节点的贪心选取",
+            "summary": "每轮从未确定的节点中选出当前 dist 最小的节点并标记为已确定，依据是非负边权下该距离不会再被更短路径改进。",
+            "reason": "Dijkstra 的正确性依赖这一贪心选择，缺少它就无法推进算法。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需理解“已确定”含义及非负权对贪心正确性的作用。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "最小距离节点的贪心选取",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 378
+            }
+          },
+          {
+            "id": "priority-queue",
+            "title": "优先队列优化",
+            "summary": "用优先队列（最小堆）维护待处理节点的当前距离，配合懒惰删除或 decrease-key 提高选最小节点的效率。",
+            "reason": "这是实现层面提升效率的常见方式，但不是理解算法与手算的必要条件，属于建议性能力。",
+            "cost": [
+              15,
+              30
+            ],
+            "costReason": "初学者理解堆操作与懒惰删除写法并做一次小练习约需此时长。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "优先队列优化",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 504
+            }
+          },
+          {
+            "id": "shortest-path-reconstruction",
+            "title": "最短路径回溯",
+            "summary": "通过记录每个节点的前驱，从终点沿前驱链回溯得到起点到终点的具体最短路径，而不仅是距离值。",
+            "reason": "目标要求找到最短路径，仅得到距离值不足以完成路径输出。",
+            "cost": [
+              10,
+              15
+            ],
+            "costReason": "理解前驱数组并在小图上回溯一次路径约需此时长。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "最短路径回溯",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 630
+            }
+          }
+        ],
+        "edges": [
+          {
+            "source": "weighted-graph-model",
+            "target": "goal",
+            "relation": "required",
+            "reason": "没有带权图的正确建模，就无法确定边权与邻接关系，Dijkstra 无从执行。"
+          },
+          {
+            "source": "bfs-vs-dijkstra",
+            "target": "goal",
+            "relation": "required",
+            "reason": "目标明确要求解释普通 BFS 为何不适用，缺少该对比无法通过实际检验。"
+          },
+          {
+            "source": "distance-relaxation",
+            "target": "goal",
+            "relation": "required",
+            "reason": "目标要求手算一次距离松弛，不会松弛就无法完成该检验。"
+          },
+          {
+            "source": "greedy-selection",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不理解每轮选取最小距离节点及“已确定”的含义，就无法正确推进和手算 Dijkstra。"
+          },
+          {
+            "source": "shortest-path-reconstruction",
+            "target": "goal",
+            "relation": "required",
+            "reason": "目标是找到最短路径而非仅距离，缺少前驱回溯无法给出路径。"
+          },
+          {
+            "source": "priority-queue",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "优先队列是效率优化实现，用手工选最小节点也能完成算法与手算，不影响目标达成。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "bfs-vs-dijkstra",
+            "excerpt": "我会 BFS、队列、数组和基本循环。"
+          }
+        ]
+      }
+    }
+  ]
+}

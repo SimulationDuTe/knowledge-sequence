@@ -1,0 +1,30 @@
+{
+  "input": {
+    "goal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+    "known": "我已会 SELECT、WHERE 和主键。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 429
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 429
+    }
+  ],
+  "api": {
+    "status": 429,
+    "body": {
+      "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+    }
+  },
+  "initial": {
+    "status": 429,
+    "body": {
+      "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+    }
+  }
+}

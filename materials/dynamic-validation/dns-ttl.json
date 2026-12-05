@@ -1,0 +1,270 @@
+{
+  "provider": "知乎直答",
+  "at": "2026-12-02T15:13:50.473Z",
+  "request": {
+    "goal": "解释 DNS 缓存 TTL 如何影响域名迁移，并判断新旧地址为何同时出现。",
+    "known": "我已掌握 IP 地址和域名的区别。"
+  },
+  "status": 200,
+  "returned": {
+    "title": "用 TTL 解释 DNS 缓存与域名迁移中的新旧地址并存",
+    "criterion": "能独立判断一次域名迁移中某台设备会解析到新地址还是旧地址，并说明迁移窗口内新旧地址同时出现的原因：清楚递归解析器按 TTL 缓存记录、TTL 到期前不会主动取新值、迁移需提前下调 TTL 并在切换后回填，以及客户端/多解析器各自的缓存造成时间差。",
+    "goalId": "goal",
+    "nodes": [
+      {
+        "id": "dns-resolution-chain",
+        "title": "DNS 递归解析链路",
+        "summary": "客户端把查询交给递归解析器（如运营商 DNS、公共 DNS），解析器再逐级向根、顶级域、权威服务器查询，拿到记录后返回给客户端并缓存。",
+        "reason": "判断某台设备解析到新地址还是旧地址，首先要定位缓存发生在哪一层（客户端、递归解析器、权威服务器）。",
+        "cost": [
+          8,
+          15
+        ],
+        "costReason": "需理解递推查询与缓存返回的区别，概念不多但容易与权威回答混淆。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "DNS 递归解析链路",
+        "depth": 0,
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": "ttl-semantics",
+        "title": "TTL 的语义与倒计时",
+        "summary": "TTL 是权威服务器给记录附带的存活秒数，递归解析器在缓存期间直接返回旧值，剩余时间归零后才重新向权威服务器查询。",
+        "reason": "TTL 决定了旧地址在缓存中最多还能存活多久，是解释迁移延迟的核心参数。",
+        "cost": [
+          5,
+          10
+        ],
+        "costReason": "单一数值概念，重点是理解倒计时而非固定秒数。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "TTL 的语义与倒计时",
+        "depth": 0,
+        "position": {
+          "x": 228,
+          "y": 0
+        }
+      },
+      {
+        "id": "cache-layers",
+        "title": "多级缓存与各自独立的 TTL",
+        "summary": "操作系统、浏览器、递归解析器乃至部分应用都可能有自己的 DNS 缓存，各自按获取记录时的 TTL 独立倒计时，彼此不同步。",
+        "reason": "不同设备、不同网络看到的结果不一致，往往是因为命中了不同层级的缓存。",
+        "cost": [
+          8,
+          12
+        ],
+        "costReason": "需要区分多个缓存主体的生命周期，条目较多但逻辑一致。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "多级缓存与各自独立的 TTL",
+        "depth": 0,
+        "position": {
+          "x": 456,
+          "y": 0
+        }
+      },
+      {
+        "id": "pre-migration-ttl-lowering",
+        "title": "迁移前下调 TTL",
+        "summary": "在切换记录前一个旧 TTL 周期以上，先把 TTL 调低，让各缓存中的旧长 TTL 记录尽早过期，为快速切换做准备。",
+        "reason": "不下调 TTL 就切换，旧记录会按长 TTL 继续生效，迁移窗口被拖长。",
+        "cost": [
+          5,
+          10
+        ],
+        "costReason": "核心是提前量需覆盖旧 TTL，规则简单但需理解因果。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "迁移前下调 TTL",
+        "depth": 0,
+        "position": {
+          "x": 456,
+          "y": 126
+        }
+      },
+      {
+        "id": "record-switch-and-propagation",
+        "title": "记录切换与传播窗口",
+        "summary": "权威服务器改为新地址后，新查询立即得到新值，但持有旧缓存的解析器在 TTL 到期前仍返回旧地址，形成传播期。",
+        "reason": "这是新旧地址同时出现的直接原因：部分缓存已过期拿到新值，部分仍在旧 TTL 内。",
+        "cost": [
+          10,
+          15
+        ],
+        "costReason": "需要把权威端即时生效与缓存端延迟生效分开理解。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "记录切换与传播窗口",
+        "depth": 0,
+        "position": {
+          "x": 684,
+          "y": 0
+        }
+      },
+      {
+        "id": "old-new-coexistence",
+        "title": "新旧地址并存的时间差",
+        "summary": "在传播窗口内，不同递归解析器和客户端的缓存剩余时间不同，同一域名在不同设备上会分别解析到旧地址和新地址。",
+        "reason": "直接回答用户“为何新旧地址同时出现”的判断依据。",
+        "cost": [
+          5,
+          10
+        ],
+        "costReason": "是对前述机制的汇总推论，理解成本较低。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "新旧地址并存的时间差",
+        "depth": 0,
+        "position": {
+          "x": 912,
+          "y": 0
+        }
+      },
+      {
+        "id": "post-migration-ttl-restore",
+        "title": "切换完成后回填 TTL",
+        "summary": "确认新地址稳定、旧缓存基本过期后，把 TTL 调回正常水平，减少长期查询压力。",
+        "reason": "缺少这一步，迁移虽完成但长期维持低 TTL 会带来额外解析负担，迁移流程不完整。",
+        "cost": [
+          5,
+          10
+        ],
+        "costReason": "操作单一，主要是确认时机。",
+        "kind": "foundation",
+        "english": "前置知识",
+        "query": "切换完成后回填 TTL",
+        "depth": 0,
+        "position": {
+          "x": 0,
+          "y": 126
+        }
+      },
+      {
+        "id": "goal",
+        "title": "用 TTL 解释 DNS 缓存与域名迁移中的新旧地址并存",
+        "summary": "能独立判断一次域名迁移中某台设备会解析到新地址还是旧地址，并说明迁移窗口内新旧地址同时出现的原因：清楚递归解析器按 TTL 缓存记录、TTL 到期前不会主动取新值、迁移需提前下调 TTL 并在切换后回填，以及客户端/多解析器各自的缓存造成时间差。",
+        "kind": "goal",
+        "english": "学习目标",
+        "reason": "用独立练习检验目标成果。",
+        "cost": [
+          0,
+          0
+        ],
+        "costReason": "目标验证单列。",
+        "query": "用 TTL 解释 DNS 缓存与域名迁移中的新旧地址并存",
+        "position": {
+          "x": 1140,
+          "y": 0
+        },
+        "depth": 0
+      }
+    ],
+    "edges": [
+      {
+        "source": "dns-resolution-chain",
+        "target": "ttl-semantics",
+        "relation": "required",
+        "reason": "不知道记录由解析器缓存，就无法理解 TTL 作用于谁。"
+      },
+      {
+        "source": "ttl-semantics",
+        "target": "cache-layers",
+        "relation": "required",
+        "reason": "TTL 倒计时在多级缓存中各自独立，是解释结果不一致的前提。"
+      },
+      {
+        "source": "ttl-semantics",
+        "target": "pre-migration-ttl-lowering",
+        "relation": "required",
+        "reason": "下调 TTL 的提前量必须依据旧 TTL 长度计算。"
+      },
+      {
+        "source": "pre-migration-ttl-lowering",
+        "target": "record-switch-and-propagation",
+        "relation": "required",
+        "reason": "没有提前下调 TTL，切换后旧缓存长期不退，无法形成可控的传播窗口。"
+      },
+      {
+        "source": "cache-layers",
+        "target": "old-new-coexistence",
+        "relation": "required",
+        "reason": "多级缓存剩余时间不同，是新旧地址同时出现的直接机制。"
+      },
+      {
+        "source": "record-switch-and-propagation",
+        "target": "old-new-coexistence",
+        "relation": "required",
+        "reason": "权威端已更新而缓存端未更新，二者并存才可解释。"
+      },
+      {
+        "source": "old-new-coexistence",
+        "target": "goal",
+        "relation": "required",
+        "reason": "缺少并存原因的解释，就无法回答目标中的判断问题。"
+      },
+      {
+        "source": "post-migration-ttl-restore",
+        "target": "goal",
+        "relation": "suggested",
+        "reason": "回填 TTL 不影响并存现象的解释，但使迁移流程闭环。"
+      }
+    ],
+    "knownMatches": [
+      {
+        "nodeId": "dns-resolution-chain",
+        "excerpt": "我已掌握 IP 地址和域名的区别。"
+      }
+    ]
+  },
+  "routeComparison": {
+    "withoutBackground": {
+      "cost": [
+        41,
+        72
+      ],
+      "ordered": [
+        "dns-resolution-chain",
+        "ttl-semantics",
+        "cache-layers",
+        "pre-migration-ttl-lowering",
+        "record-switch-and-propagation",
+        "old-new-coexistence"
+      ],
+      "next": "dns-resolution-chain"
+    },
+    "autoConfirmed": {
+      "cost": [
+        41,
+        72
+      ],
+      "ordered": [
+        "dns-resolution-chain",
+        "ttl-semantics",
+        "cache-layers",
+        "pre-migration-ttl-lowering",
+        "record-switch-and-propagation",
+        "old-new-coexistence"
+      ],
+      "next": "dns-resolution-chain"
+    },
+    "withUserConfirmedDnsResolution": {
+      "cost": [
+        33,
+        57
+      ],
+      "ordered": [
+        "ttl-semantics",
+        "cache-layers",
+        "pre-migration-ttl-lowering",
+        "record-switch-and-propagation",
+        "old-new-coexistence"
+      ],
+      "next": "ttl-semantics"
+    }
+  }
+}

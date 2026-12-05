@@ -1,0 +1,22 @@
+{
+  "key": "http",
+  "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+  "known": "我理解 HTTP 请求、响应与头字段。",
+  "attempts": [
+    {
+      "status": 429,
+      "ms": 225,
+      "body": {
+        "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+      }
+    },
+    {
+      "status": 429,
+      "ms": 302,
+      "body": {
+        "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+      }
+    }
+  ],
+  "errors": []
+}

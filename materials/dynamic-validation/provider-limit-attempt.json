@@ -1,0 +1,12 @@
+{
+  "provider": "知乎直答",
+  "at": "2026-12-02T15:15:12.080Z",
+  "request": {
+    "goal": "在 Excel 用 XLOOKUP 按订单号关联两张表，并处理查不到订单的情况。",
+    "known": "我会 Excel 单元格引用和普通公式。"
+  },
+  "status": 502,
+  "returned": {
+    "message": "模型服务返回 HTTP 429。请检查服务端配置后重试。"
+  }
+}

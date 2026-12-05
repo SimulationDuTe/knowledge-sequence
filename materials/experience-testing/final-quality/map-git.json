@@ -1,0 +1,274 @@
+{
+  "input": {
+    "goal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+    "known": "我会提交、查看 git status 和切换分支。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 429
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\n  \"title\": \"Git 内容冲突：解释原因、解决并验证合并结果\",\n  \"goalId\": \"goal\",\n  \"nodes\": [\n    {\n      \"id\": \"goal\",\n      \"title\": \"解决 Git 内容冲突并验证合并结果\",\n      \"summary\": \"在合并两个分支出现内容冲突时，能说明冲突产生的原因，选择解决方式完成合并，并按场景核验合并结果。\",\n      \"reason\": \"这是当前学习目标本身。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"目标综合了原因解释、冲突解决与结果验证三项能力。\"\n    },\n    {\n      \"id\": \"merge-basics\",\n      \"title\": \"合并的执行与结果形态\",\n      \"summary\": \"理解 git merge 把源分支并入当前分支的基本过程，以及结果可能是快进移动分支指针、产生新的合并提交，或因当前分支已包含源分支而无需新提交。\",\n      \"reason\": \"不先理解合并会产生哪些结果形态，就不知道合并完成之后该核验什么。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"需要理解快进、新合并提交、已包含源分支三种结果，并做一次小练习。\"\n    },\n    {\n      \"id\": \"merge-base\",\n      \"title\": \"合并基础与三方比较\",\n      \"summary\": \"理解合并基础是两分支的共同祖先，Git 通过比较合并基础、当前分支和源分支三方的改动来合并内容。\",\n      \"reason\": \"内容冲突的根源是同一区域在两侧相对共同祖先都有改动，不理解合并基础就无法解释冲突原因。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"共同祖先与三方比较需要结合提交图来理解。\"\n    },\n    {\n      \"id\": \"conflict-markers\",\n      \"title\": \"冲突标记的识别与解读\",\n      \"summary\": \"能识别工作区文件中由 <<<<<<<、=======、>>>>>>> 标记的冲突区域，分清当前分支一侧与源分支一侧的内容。\",\n      \"reason\": \"冲突标记是定位冲突位置和判断两侧改动的直接依据，不会解读就无法动手解决。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"标记格式简单，做一次小练习即可掌握。\"\n    },\n    {\n      \"id\": \"resolve-conflict\",\n      \"title\": \"编辑冲突文件并标记已解决\",\n      \"summary\": \"手动编辑冲突文件，保留或整合所需内容并删除冲突标记，然后用 git add 将文件标记为已解决。\",\n      \"reason\": \"解决冲突的核心动作就是编辑内容并暂存，否则无法继续完成合并。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"涉及编辑和暂存两个步骤，需要一次完整练习。\"\n    },\n    {\n      \"id\": \"complete-merge\",\n      \"title\": \"完成合并提交\",\n      \"summary\": \"在所有冲突文件标记为已解决后执行 git commit（或 git merge --continue）完成合并，并理解合并提交具有两个父提交。\",\n      \"reason\": \"冲突解决后必须提交才能形成完整的合并结果，否则合并处于未完成状态。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"命令操作简单，重点在于理解合并提交的父提交结构。\"\n    },\n    {\n      \"id\": \"verify-merge\",\n      \"title\": \"按场景核验合并结果\",\n      \"summary\": \"根据场景选用核验手段：用 git merge-base --is-ancestor 检查源分支是否为当前分支的祖先，用 git log 查看合并提交的父提交，检查合并选项，以及运行内容检查或测试。单看 HEAD 是否只有一个父提交或工作区是否干净，都不足以单独判定成功或失败。\",\n      \"reason\": \"目标的实际检验是确认合并结果正确，缺少按场景核验的能力就无法通过目标的实际检验。\",\n      \"cost\": [10, 20],\n      \"costReason\": \"需要区分多种核验手段的适用范围，并做一次小练习。\"\n    },\n    {\n      \"id\": \"merge-strategies\",\n      \"title\": \"合并策略与可替换操作方式\",\n      \"summary\": \"了解 git merge 的 -X ours/-X theirs、merge.ours 等策略选项，以及 rebase 等其他整合方式，作为处理冲突的可替换实现。\",\n      \"reason\": \"这些是实现冲突解决的可选路线，不是所有场景都必须掌握的内容。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"选项较多，理解适用范围需要一定练习。\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"source\": \"merge-basics\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不理解合并可能产生的结果形态，就无法确定合并后该核验什么，也无法通过目标的实际检验。\"\n    },\n    {\n      \"source\": \"merge-base\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"无法解释冲突为何产生，就无法完成目标中解释冲突原因的要求。\"\n    },\n    {\n      \"source\": \"conflict-markers\",\n      \"target\": \"resolve-conflict\",\n      \"relation\": \"required\",\n      \"reason\": \"不识别冲突标记就找不到冲突位置，无法动手解决冲突。\"\n    },\n    {\n      \"source\": \"resolve-conflict\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不编辑冲突文件并标记已解决，合并无法继续，也就无法通过目标的实际检验。\"\n    },\n    {\n      \"source\": \"resolve-conflict\",\n      \"target\": \"complete-merge\",\n      \"relation\": \"required\",\n      \"reason\": \"冲突未标记为已解决时无法完成合并提交。\"\n    },\n    {\n      \"source\": \"complete-merge\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"冲突解决后不完成合并提交，就不存在可验证的合并结果。\"\n    },\n    {\n      \"source\": \"verify-merge\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不能按场景核验祖先关系、父提交、合并选项和内容测试，就无法通过目标中验证合并结果的要求。\"\n    },\n    {\n      \"source\": \"merge-strategies\",\n      \"target\": \"goal\",\n      \"relation\": \"suggested\",\n      \"reason\": \"策略选项和其他整合方式是可选实现路线，手工解决冲突即可达到目标。\"\n    }\n  ],\n  \"checks\": [\n    {\n      \"text\": \"能说明本次内容冲突产生的原因，指出冲突区域相对共同祖先在两侧都有改动。\",\n      \"nodes\": [\"merge-base\"]\n    },\n    {\n      \"text\": \"能编辑冲突文件、去除冲突标记并暂存，完成合并提交。\",\n      \"nodes\": [\"conflict-markers\", \"resolve-conflict\", \"complete-merge\"]\n    },\n    {\n      \"text\": \"能在给定场景下用源分支祖先关系、合并提交父提交、合并选项或内容测试核验合并结果，并说明单一信号不足以单独判定成败。\",\n      \"nodes\": [\"merge-basics\", \"complete-merge\", \"verify-merge\"]\n    }\n  ],\n  \"knownMatches\": [\n    {\n      \"nodeId\": \"merge-basics\",\n      \"excerpt\": \"我会提交\"\n    },\n    {\n      \"nodeId\": \"merge-basics\",\n      \"excerpt\": \"查看 git status\"\n    },\n    {\n      \"nodeId\": \"merge-basics\",\n      \"excerpt\": \"切换分支\"\n    }\n  ]\n}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "title": "Git 内容冲突：解释原因、解决并验证合并结果",
+      "criterion": "能说明本次内容冲突产生的原因，指出冲突区域相对共同祖先在两侧都有改动；能编辑冲突文件、去除冲突标记并暂存，完成合并提交；能在给定场景下用源分支祖先关系、合并提交父提交、合并选项或内容测试核验合并结果，并说明单一信号不足以单独判定成败",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "Git 内容冲突：解释原因、解决并验证合并结果",
+          "summary": "能说明本次内容冲突产生的原因，指出冲突区域相对共同祖先在两侧都有改动；能编辑冲突文件、去除冲突标记并暂存，完成合并提交；能在给定场景下用源分支祖先关系、合并提交父提交、合并选项或内容测试核验合并结果，并说明单一信号不足以单独判定成败",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "Git 内容冲突：解释原因、解决并验证合并结果",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "merge-basics",
+          "title": "合并的执行与结果形态",
+          "summary": "理解 git merge 把源分支并入当前分支的基本过程，以及结果可能是快进移动分支指针、产生新的合并提交，或因当前分支已包含源分支而无需新提交。",
+          "reason": "不先理解合并会产生哪些结果形态，就不知道合并完成之后该核验什么。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要理解快进、新合并提交、已包含源分支三种结果，并做一次小练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并的执行与结果形态",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "merge-base",
+          "title": "合并基础与三方比较",
+          "summary": "理解合并基础是两分支的共同祖先，Git 通过比较合并基础、当前分支和源分支三方的改动来合并内容。",
+          "reason": "内容冲突的根源是同一区域在两侧相对共同祖先都有改动，不理解合并基础就无法解释冲突原因。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "共同祖先与三方比较需要结合提交图来理解。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并基础与三方比较",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "conflict-markers",
+          "title": "冲突标记的识别与解读",
+          "summary": "能识别工作区文件中由 <<<<<<<、=======、>>>>>>> 标记的冲突区域，分清当前分支一侧与源分支一侧的内容。",
+          "reason": "冲突标记是定位冲突位置和判断两侧改动的直接依据，不会解读就无法动手解决。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "标记格式简单，做一次小练习即可掌握。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "冲突标记的识别与解读",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "resolve-conflict",
+          "title": "编辑冲突文件并标记已解决",
+          "summary": "手动编辑冲突文件，保留或整合所需内容并删除冲突标记，然后用 git add 将文件标记为已解决。",
+          "reason": "解决冲突的核心动作就是编辑内容并暂存，否则无法继续完成合并。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "涉及编辑和暂存两个步骤，需要一次完整练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "编辑冲突文件并标记已解决",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "complete-merge",
+          "title": "完成合并提交",
+          "summary": "在所有冲突文件标记为已解决后执行 git commit（或 git merge --continue）完成合并，并理解合并提交具有两个父提交。",
+          "reason": "冲突解决后必须提交才能形成完整的合并结果，否则合并处于未完成状态。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "命令操作简单，重点在于理解合并提交的父提交结构。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "完成合并提交",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "verify-merge",
+          "title": "按场景核验合并结果",
+          "summary": "根据场景选用核验手段：用 git merge-base --is-ancestor 检查源分支是否为当前分支的祖先，用 git log 查看合并提交的父提交，检查合并选项，以及运行内容检查或测试。单看 HEAD 是否只有一个父提交或工作区是否干净，都不足以单独判定成功或失败。",
+          "reason": "目标的实际检验是确认合并结果正确，缺少按场景核验的能力就无法通过目标的实际检验。",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要区分多种核验手段的适用范围，并做一次小练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "按场景核验合并结果",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "merge-strategies",
+          "title": "合并策略与可替换操作方式",
+          "summary": "了解 git merge 的 -X ours/-X theirs、merge.ours 等策略选项，以及 rebase 等其他整合方式，作为处理冲突的可替换实现。",
+          "reason": "这些是实现冲突解决的可选路线，不是所有场景都必须掌握的内容。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "选项较多，理解适用范围需要一定练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并策略与可替换操作方式",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 504
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "merge-basics",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不理解合并可能产生的结果形态，就无法确定合并后该核验什么，也无法通过目标的实际检验。"
+        },
+        {
+          "source": "merge-base",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法解释冲突为何产生，就无法完成目标中解释冲突原因的要求。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "resolve-conflict",
+          "relation": "required",
+          "reason": "不识别冲突标记就找不到冲突位置，无法动手解决冲突。"
+        },
+        {
+          "source": "resolve-conflict",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不编辑冲突文件并标记已解决，合并无法继续，也就无法通过目标的实际检验。"
+        },
+        {
+          "source": "resolve-conflict",
+          "target": "complete-merge",
+          "relation": "required",
+          "reason": "冲突未标记为已解决时无法完成合并提交。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "冲突解决后不完成合并提交，就不存在可验证的合并结果。"
+        },
+        {
+          "source": "verify-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不能按场景核验祖先关系、父提交、合并选项和内容测试，就无法通过目标中验证合并结果的要求。"
+        },
+        {
+          "source": "merge-strategies",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "策略选项和其他整合方式是可选实现路线，手工解决冲突即可达到目标。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "merge-basics",
+          "excerpt": "我会提交"
+        },
+        {
+          "nodeId": "merge-basics",
+          "excerpt": "查看 git status"
+        },
+        {
+          "nodeId": "merge-basics",
+          "excerpt": "切换分支"
+        }
+      ]
+    }
+  },
+  "initial": {
+    "status": 429,
+    "body": {
+      "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+    }
+  },
+  "route": {
+    "ids": [
+      "merge-basics",
+      "merge-base",
+      "conflict-markers",
+      "resolve-conflict",
+      "complete-merge",
+      "verify-merge"
+    ],
+    "titles": [
+      "合并的执行与结果形态",
+      "合并基础与三方比较",
+      "冲突标记的识别与解读",
+      "编辑冲突文件并标记已解决",
+      "完成合并提交",
+      "按场景核验合并结果"
+    ],
+    "cost": [
+      50,
+      85
+    ],
+    "choices": []
+  }
+}

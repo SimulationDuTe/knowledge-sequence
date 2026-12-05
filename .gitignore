@@ -1,0 +1,8 @@
+node_modules/
+dist/
+deploy/
+.openai/
+.env
+.env.*
+!.env.example
+.npm-cache/

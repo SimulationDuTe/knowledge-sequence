@@ -1,0 +1,69 @@
+{
+  "mode": "同一张真实动态 HTTP 图，Edge 手动确认已有知识",
+  "declared": "新鲜度与 max-age 有效期",
+  "before": "30–55 分钟",
+  "after": "25–45 分钟",
+  "event": {
+    "action": "调整已有知识",
+    "detail": {
+      "id": "freshness-lifetime",
+      "before": {
+        "nodes": [
+          {
+            "id": "freshness-lifetime",
+            "title": "新鲜度与 max-age 有效期"
+          },
+          {
+            "id": "stale-revalidation",
+            "title": "过期后必须再验证的情形"
+          },
+          {
+            "id": "etag-validator",
+            "title": "ETag 与 If-None-Match 条件请求"
+          },
+          {
+            "id": "not-modified-304",
+            "title": "304 Not Modified 的处理"
+          },
+          {
+            "id": "direct-reuse",
+            "title": "直接复用缓存的判定"
+          }
+        ],
+        "cost": [
+          30,
+          55
+        ],
+        "nextId": "freshness-lifetime",
+        "choices": []
+      },
+      "after": {
+        "nodes": [
+          {
+            "id": "stale-revalidation",
+            "title": "过期后必须再验证的情形"
+          },
+          {
+            "id": "etag-validator",
+            "title": "ETag 与 If-None-Match 条件请求"
+          },
+          {
+            "id": "not-modified-304",
+            "title": "304 Not Modified 的处理"
+          },
+          {
+            "id": "direct-reuse",
+            "title": "直接复用缓存的判定"
+          }
+        ],
+        "cost": [
+          25,
+          45
+        ],
+        "nextId": "stale-revalidation",
+        "choices": []
+      }
+    },
+    "at": "2026-12-02T17:04:56.193Z"
+  }
+}

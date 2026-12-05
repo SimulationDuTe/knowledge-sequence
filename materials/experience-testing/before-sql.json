@@ -1,0 +1,972 @@
+{
+  "key": "sql",
+  "goal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+  "known": "我已会 SELECT、WHERE 和主键。",
+  "attempts": [
+    {
+      "status": 200,
+      "ms": 9933,
+      "body": {
+        "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+        "criterion": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "left-join-basics",
+            "title": "LEFT JOIN 的保留行为",
+            "summary": "LEFT JOIN 保留左表全部行；右表无匹配时右表列补 NULL，有匹配时每个匹配组合各占一行",
+            "reason": "任务要求“从未下单”的客户一定保留在结果里，这是 LEFT JOIN 相对 INNER JOIN 的关键差异",
+            "cost": [
+              5,
+              15
+            ],
+            "costReason": "概念本身不复杂，但需理解补 NULL 与多匹配展开两种情形",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "LEFT JOIN 的保留行为",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "anti-join-null-check",
+            "title": "反连接的空值判断",
+            "summary": "用 WHERE 右表主键（或订单表连接列）IS NULL 过滤出无匹配的左表行，如 WHERE o.id IS NULL",
+            "reason": "这是从 LEFT JOIN 结果中取出“从未下单”客户的直接手段",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "写法短，但需正确选择判断列，避免选到本就允许为 NULL 的列",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "反连接的空值判断",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "one-to-many-fanout",
+            "title": "一对多连接的行数放大",
+            "summary": "一个客户有多条订单时，LEFT JOIN 结果中该客户出现多次，结果总行数等于匹配对数加上未匹配客户的一次",
+            "reason": "目标是解释订单为什么改变行数，这是行数变化的直接原因",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需结合具体样例手算行数才能稳固掌握",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "一对多连接的行数放大",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 126
+            }
+          },
+          {
+            "id": "join-key-choice",
+            "title": "连接键与主键/外键的选择",
+            "summary": "确认 customers.id 为唯一主键、orders.customer_id 为外键，按该键连接，避免用非唯一列连接导致额外放大",
+            "reason": "已知主键知识可迁移到此处；选错连接列会让行数放大原因变复杂，也使空值判断失效",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "在已会主键的基础上只需确认外键方向",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "连接键与主键/外键的选择",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          },
+          {
+            "id": "count-vs-count-distinct",
+            "title": "COUNT 与 COUNT(DISTINCT) 的差异",
+            "summary": "JOIN 后 COUNT(*) 与 COUNT(o.id) 按行计数，重复客户被多次计算；COUNT(DISTINCT c.id) 按唯一客户计数",
+            "reason": "任务要求解释计数为什么变化，这是区分“行数”与“客户数”的核心",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需区分 *、具体列、DISTINCT 三种写法的 NULL 与去重行为",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "COUNT 与 COUNT(DISTINCT) 的差异",
+            "depth": 0,
+            "position": {
+              "x": 456,
+              "y": 0
+            }
+          },
+          {
+            "id": "predict-then-verify",
+            "title": "预测—验证的查询调试方法",
+            "summary": "先按数据分布预测各客户在结果中的出现次数和 COUNT 取值，再执行查询与手算结果比对",
+            "reason": "完成标准是“可验证”的解释能力，而非仅写出语句",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需要准备含 0 单、1 单、多单客户的小样本数据",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "预测—验证的查询调试方法",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 252
+            }
+          },
+          {
+            "id": "index-and-explain",
+            "title": "执行计划与外键索引",
+            "summary": "用 EXPLAIN 查看连接方式，确认 orders.customer_id 上的索引对反连接查询的影响",
+            "reason": "让查询在实际数据量下可用，并验证行数估计是否符合一对多预期",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需熟悉 EXPLAIN 输出与索引基本含义",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "执行计划与外键索引",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 378
+            }
+          },
+          {
+            "id": "goal",
+            "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+            "summary": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+            "position": {
+              "x": 684,
+              "y": 0
+            },
+            "depth": 0
+          }
+        ],
+        "edges": [
+          {
+            "source": "left-join-basics",
+            "target": "anti-join-null-check",
+            "relation": "required",
+            "reason": "不理解保留与补 NULL，就无法正确写出 IS NULL 过滤"
+          },
+          {
+            "source": "left-join-basics",
+            "target": "one-to-many-fanout",
+            "relation": "required",
+            "reason": "行数放大建立在 LEFT JOIN 的匹配展开语义上"
+          },
+          {
+            "source": "anti-join-null-check",
+            "target": "goal",
+            "relation": "required",
+            "reason": "没有空值判断，LEFT JOIN 结果会包含已下单客户，无法得到目标客户集"
+          },
+          {
+            "source": "join-key-choice",
+            "target": "anti-join-null-check",
+            "relation": "required",
+            "reason": "判断列和连接列选错会导致漏判或误判"
+          },
+          {
+            "source": "one-to-many-fanout",
+            "target": "count-vs-count-distinct",
+            "relation": "required",
+            "reason": "不理解行数放大就无法解释计数为何偏大"
+          },
+          {
+            "source": "count-vs-count-distinct",
+            "target": "goal",
+            "relation": "required",
+            "reason": "任务明确要求解释计数变化，缺此无法达成目标"
+          },
+          {
+            "source": "one-to-many-fanout",
+            "target": "predict-then-verify",
+            "relation": "suggested",
+            "reason": "有放大模型才能做有意义的预测"
+          },
+          {
+            "source": "count-vs-count-distinct",
+            "target": "predict-then-verify",
+            "relation": "suggested",
+            "reason": "预测 COUNT 取值需要计数规则"
+          },
+          {
+            "source": "predict-then-verify",
+            "target": "goal",
+            "relation": "required",
+            "reason": "完成标准要求实际可验证，缺少验证环节不算达成"
+          },
+          {
+            "source": "predict-then-verify",
+            "target": "index-and-explain",
+            "relation": "suggested",
+            "reason": "验证过程可延伸到执行计划层面"
+          },
+          {
+            "source": "index-and-explain",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "提升实际可用性，但不是解释语义的必需条件"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "join-key-choice",
+            "excerpt": "我已会 SELECT、WHERE 和主键。"
+          }
+        ]
+      }
+    }
+  ],
+  "initial": {
+    "id": "d5fc02af-0cc8-4adf-a551-661a0852b8b8",
+    "goal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+    "known": "我已会 SELECT、WHERE 和主键。",
+    "graph": {
+      "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+      "criterion": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "left-join-basics",
+          "title": "LEFT JOIN 的保留行为",
+          "summary": "LEFT JOIN 保留左表全部行；右表无匹配时右表列补 NULL，有匹配时每个匹配组合各占一行",
+          "reason": "任务要求“从未下单”的客户一定保留在结果里，这是 LEFT JOIN 相对 INNER JOIN 的关键差异",
+          "cost": [
+            5,
+            15
+          ],
+          "costReason": "概念本身不复杂，但需理解补 NULL 与多匹配展开两种情形",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "LEFT JOIN 的保留行为",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "anti-join-null-check",
+          "title": "反连接的空值判断",
+          "summary": "用 WHERE 右表主键（或订单表连接列）IS NULL 过滤出无匹配的左表行，如 WHERE o.id IS NULL",
+          "reason": "这是从 LEFT JOIN 结果中取出“从未下单”客户的直接手段",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "写法短，但需正确选择判断列，避免选到本就允许为 NULL 的列",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "反连接的空值判断",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "one-to-many-fanout",
+          "title": "一对多连接的行数放大",
+          "summary": "一个客户有多条订单时，LEFT JOIN 结果中该客户出现多次，结果总行数等于匹配对数加上未匹配客户的一次",
+          "reason": "目标是解释订单为什么改变行数，这是行数变化的直接原因",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需结合具体样例手算行数才能稳固掌握",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "一对多连接的行数放大",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "join-key-choice",
+          "title": "连接键与主键/外键的选择",
+          "summary": "确认 customers.id 为唯一主键、orders.customer_id 为外键，按该键连接，避免用非唯一列连接导致额外放大",
+          "reason": "已知主键知识可迁移到此处；选错连接列会让行数放大原因变复杂，也使空值判断失效",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "在已会主键的基础上只需确认外键方向",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "连接键与主键/外键的选择",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "count-vs-count-distinct",
+          "title": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "summary": "JOIN 后 COUNT(*) 与 COUNT(o.id) 按行计数，重复客户被多次计算；COUNT(DISTINCT c.id) 按唯一客户计数",
+          "reason": "任务要求解释计数为什么变化，这是区分“行数”与“客户数”的核心",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需区分 *、具体列、DISTINCT 三种写法的 NULL 与去重行为",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "predict-then-verify",
+          "title": "预测—验证的查询调试方法",
+          "summary": "先按数据分布预测各客户在结果中的出现次数和 COUNT 取值，再执行查询与手算结果比对",
+          "reason": "完成标准是“可验证”的解释能力，而非仅写出语句",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要准备含 0 单、1 单、多单客户的小样本数据",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "预测—验证的查询调试方法",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "index-and-explain",
+          "title": "执行计划与外键索引",
+          "summary": "用 EXPLAIN 查看连接方式，确认 orders.customer_id 上的索引对反连接查询的影响",
+          "reason": "让查询在实际数据量下可用，并验证行数估计是否符合一对多预期",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需熟悉 EXPLAIN 输出与索引基本含义",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "执行计划与外键索引",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "summary": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "left-join-basics",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "不理解保留与补 NULL，就无法正确写出 IS NULL 过滤"
+        },
+        {
+          "source": "left-join-basics",
+          "target": "one-to-many-fanout",
+          "relation": "required",
+          "reason": "行数放大建立在 LEFT JOIN 的匹配展开语义上"
+        },
+        {
+          "source": "anti-join-null-check",
+          "target": "goal",
+          "relation": "required",
+          "reason": "没有空值判断，LEFT JOIN 结果会包含已下单客户，无法得到目标客户集"
+        },
+        {
+          "source": "join-key-choice",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "判断列和连接列选错会导致漏判或误判"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "count-vs-count-distinct",
+          "relation": "required",
+          "reason": "不理解行数放大就无法解释计数为何偏大"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "goal",
+          "relation": "required",
+          "reason": "任务明确要求解释计数变化，缺此无法达成目标"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "有放大模型才能做有意义的预测"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "预测 COUNT 取值需要计数规则"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "goal",
+          "relation": "required",
+          "reason": "完成标准要求实际可验证，缺少验证环节不算达成"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "index-and-explain",
+          "relation": "suggested",
+          "reason": "验证过程可延伸到执行计划层面"
+        },
+        {
+          "source": "index-and-explain",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "提升实际可用性，但不是解释语义的必需条件"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "join-key-choice",
+          "excerpt": "我已会 SELECT、WHERE 和主键。"
+        }
+      ]
+    },
+    "declared": [],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+          "originalKnown": "我已会 SELECT、WHERE 和主键。",
+          "candidates": [
+            {
+              "nodeId": "join-key-choice",
+              "excerpt": "我已会 SELECT、WHERE 和主键。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "left-join-basics",
+                "title": "LEFT JOIN 的保留行为"
+              },
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              40,
+              85
+            ],
+            "nextId": "left-join-basics",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "left-join-basics",
+                "title": "LEFT JOIN 的保留行为"
+              },
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              40,
+              85
+            ],
+            "nextId": "left-join-basics",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:01.072Z"
+      }
+    ]
+  },
+  "adjusted": {
+    "id": "d5fc02af-0cc8-4adf-a551-661a0852b8b8",
+    "goal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+    "known": "我已会 SELECT、WHERE 和主键。",
+    "graph": {
+      "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+      "criterion": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "left-join-basics",
+          "title": "LEFT JOIN 的保留行为",
+          "summary": "LEFT JOIN 保留左表全部行；右表无匹配时右表列补 NULL，有匹配时每个匹配组合各占一行",
+          "reason": "任务要求“从未下单”的客户一定保留在结果里，这是 LEFT JOIN 相对 INNER JOIN 的关键差异",
+          "cost": [
+            5,
+            15
+          ],
+          "costReason": "概念本身不复杂，但需理解补 NULL 与多匹配展开两种情形",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "LEFT JOIN 的保留行为",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "anti-join-null-check",
+          "title": "反连接的空值判断",
+          "summary": "用 WHERE 右表主键（或订单表连接列）IS NULL 过滤出无匹配的左表行，如 WHERE o.id IS NULL",
+          "reason": "这是从 LEFT JOIN 结果中取出“从未下单”客户的直接手段",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "写法短，但需正确选择判断列，避免选到本就允许为 NULL 的列",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "反连接的空值判断",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "one-to-many-fanout",
+          "title": "一对多连接的行数放大",
+          "summary": "一个客户有多条订单时，LEFT JOIN 结果中该客户出现多次，结果总行数等于匹配对数加上未匹配客户的一次",
+          "reason": "目标是解释订单为什么改变行数，这是行数变化的直接原因",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需结合具体样例手算行数才能稳固掌握",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "一对多连接的行数放大",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "join-key-choice",
+          "title": "连接键与主键/外键的选择",
+          "summary": "确认 customers.id 为唯一主键、orders.customer_id 为外键，按该键连接，避免用非唯一列连接导致额外放大",
+          "reason": "已知主键知识可迁移到此处；选错连接列会让行数放大原因变复杂，也使空值判断失效",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "在已会主键的基础上只需确认外键方向",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "连接键与主键/外键的选择",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "count-vs-count-distinct",
+          "title": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "summary": "JOIN 后 COUNT(*) 与 COUNT(o.id) 按行计数，重复客户被多次计算；COUNT(DISTINCT c.id) 按唯一客户计数",
+          "reason": "任务要求解释计数为什么变化，这是区分“行数”与“客户数”的核心",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需区分 *、具体列、DISTINCT 三种写法的 NULL 与去重行为",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "COUNT 与 COUNT(DISTINCT) 的差异",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "predict-then-verify",
+          "title": "预测—验证的查询调试方法",
+          "summary": "先按数据分布预测各客户在结果中的出现次数和 COUNT 取值，再执行查询与手算结果比对",
+          "reason": "完成标准是“可验证”的解释能力，而非仅写出语句",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要准备含 0 单、1 单、多单客户的小样本数据",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "预测—验证的查询调试方法",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "index-and-explain",
+          "title": "执行计划与外键索引",
+          "summary": "用 EXPLAIN 查看连接方式，确认 orders.customer_id 上的索引对反连接查询的影响",
+          "reason": "让查询在实际数据量下可用，并验证行数估计是否符合一对多预期",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需熟悉 EXPLAIN 输出与索引基本含义",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "执行计划与外键索引",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "summary": "能在 PostgreSQL 中构造一条可执行查询，返回从未下单的客户且不重复、不漏客户；并且能对每个 0 单或有多单的客户，先预测再验证 LEFT JOIN 后的结果行数和 COUNT 取值，解释其与 COUNT(DISTINCT ...) 的差异",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "left-join-basics",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "不理解保留与补 NULL，就无法正确写出 IS NULL 过滤"
+        },
+        {
+          "source": "left-join-basics",
+          "target": "one-to-many-fanout",
+          "relation": "required",
+          "reason": "行数放大建立在 LEFT JOIN 的匹配展开语义上"
+        },
+        {
+          "source": "anti-join-null-check",
+          "target": "goal",
+          "relation": "required",
+          "reason": "没有空值判断，LEFT JOIN 结果会包含已下单客户，无法得到目标客户集"
+        },
+        {
+          "source": "join-key-choice",
+          "target": "anti-join-null-check",
+          "relation": "required",
+          "reason": "判断列和连接列选错会导致漏判或误判"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "count-vs-count-distinct",
+          "relation": "required",
+          "reason": "不理解行数放大就无法解释计数为何偏大"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "goal",
+          "relation": "required",
+          "reason": "任务明确要求解释计数变化，缺此无法达成目标"
+        },
+        {
+          "source": "one-to-many-fanout",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "有放大模型才能做有意义的预测"
+        },
+        {
+          "source": "count-vs-count-distinct",
+          "target": "predict-then-verify",
+          "relation": "suggested",
+          "reason": "预测 COUNT 取值需要计数规则"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "goal",
+          "relation": "required",
+          "reason": "完成标准要求实际可验证，缺少验证环节不算达成"
+        },
+        {
+          "source": "predict-then-verify",
+          "target": "index-and-explain",
+          "relation": "suggested",
+          "reason": "验证过程可延伸到执行计划层面"
+        },
+        {
+          "source": "index-and-explain",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "提升实际可用性，但不是解释语义的必需条件"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "join-key-choice",
+          "excerpt": "我已会 SELECT、WHERE 和主键。"
+        }
+      ]
+    },
+    "declared": [
+      "left-join-basics"
+    ],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+          "originalKnown": "我已会 SELECT、WHERE 和主键。",
+          "candidates": [
+            {
+              "nodeId": "join-key-choice",
+              "excerpt": "我已会 SELECT、WHERE 和主键。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "left-join-basics",
+                "title": "LEFT JOIN 的保留行为"
+              },
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              40,
+              85
+            ],
+            "nextId": "left-join-basics",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "left-join-basics",
+                "title": "LEFT JOIN 的保留行为"
+              },
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              40,
+              85
+            ],
+            "nextId": "left-join-basics",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:01.072Z"
+      },
+      {
+        "action": "调整已有知识",
+        "detail": {
+          "id": "left-join-basics",
+          "before": {
+            "nodes": [
+              {
+                "id": "left-join-basics",
+                "title": "LEFT JOIN 的保留行为"
+              },
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              40,
+              85
+            ],
+            "nextId": "left-join-basics",
+            "choices": []
+          },
+          "after": {
+            "nodes": [
+              {
+                "id": "join-key-choice",
+                "title": "连接键与主键/外键的选择"
+              },
+              {
+                "id": "anti-join-null-check",
+                "title": "反连接的空值判断"
+              },
+              {
+                "id": "one-to-many-fanout",
+                "title": "一对多连接的行数放大"
+              },
+              {
+                "id": "count-vs-count-distinct",
+                "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+              },
+              {
+                "id": "predict-then-verify",
+                "title": "预测—验证的查询调试方法"
+              }
+            ],
+            "cost": [
+              35,
+              70
+            ],
+            "nextId": "join-key-choice",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:01.604Z"
+      }
+    ]
+  },
+  "errors": []
+}

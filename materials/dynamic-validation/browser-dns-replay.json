@@ -1,0 +1,183 @@
+{
+  "note": "导入真实生成与判分记录，在浏览器复核显示并实际点击添加分支。未替换网络响应。",
+  "at": "2026-12-02T15:24:39.878Z",
+  "verifiedStatus": "pass",
+  "beforeCount": 8,
+  "afterCount": 9,
+  "afterEdge": {
+    "source": "ttl-semantics",
+    "target": "explore-1",
+    "relation": "related",
+    "reason": "它与 TTL 倒计时直接相关，能解释迁移窗口内“TTL 已到期却仍返回旧地址”的额外情况，帮助更准确判断设备解析结果。"
+  },
+  "beforeCost": "28–47 分钟",
+  "afterCost": "28–47 分钟",
+  "events": [
+    {
+      "action": "探索分支",
+      "detail": {
+        "nodeId": "ttl-semantics",
+        "concept": "serve-stale",
+        "before": [
+          {
+            "source": "dns-resolution-chain",
+            "target": "ttl-semantics",
+            "relation": "required",
+            "reason": "不知道记录由解析器缓存，就无法理解 TTL 作用于谁。"
+          },
+          {
+            "source": "ttl-semantics",
+            "target": "cache-layers",
+            "relation": "required",
+            "reason": "TTL 倒计时在多级缓存中各自独立，是解释结果不一致的前提。"
+          },
+          {
+            "source": "ttl-semantics",
+            "target": "pre-migration-ttl-lowering",
+            "relation": "required",
+            "reason": "下调 TTL 的提前量必须依据旧 TTL 长度计算。"
+          },
+          {
+            "source": "pre-migration-ttl-lowering",
+            "target": "record-switch-and-propagation",
+            "relation": "required",
+            "reason": "没有提前下调 TTL，切换后旧缓存长期不退，无法形成可控的传播窗口。"
+          },
+          {
+            "source": "cache-layers",
+            "target": "old-new-coexistence",
+            "relation": "required",
+            "reason": "多级缓存剩余时间不同，是新旧地址同时出现的直接机制。"
+          },
+          {
+            "source": "record-switch-and-propagation",
+            "target": "old-new-coexistence",
+            "relation": "required",
+            "reason": "权威端已更新而缓存端未更新，二者并存才可解释。"
+          },
+          {
+            "source": "old-new-coexistence",
+            "target": "goal",
+            "relation": "required",
+            "reason": "缺少并存原因的解释，就无法回答目标中的判断问题。"
+          },
+          {
+            "source": "post-migration-ttl-restore",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "回填 TTL 不影响并存现象的解释，但使迁移流程闭环。"
+          }
+        ],
+        "after": [
+          {
+            "source": "dns-resolution-chain",
+            "target": "ttl-semantics",
+            "relation": "required",
+            "reason": "不知道记录由解析器缓存，就无法理解 TTL 作用于谁。"
+          },
+          {
+            "source": "ttl-semantics",
+            "target": "cache-layers",
+            "relation": "required",
+            "reason": "TTL 倒计时在多级缓存中各自独立，是解释结果不一致的前提。"
+          },
+          {
+            "source": "ttl-semantics",
+            "target": "pre-migration-ttl-lowering",
+            "relation": "required",
+            "reason": "下调 TTL 的提前量必须依据旧 TTL 长度计算。"
+          },
+          {
+            "source": "pre-migration-ttl-lowering",
+            "target": "record-switch-and-propagation",
+            "relation": "required",
+            "reason": "没有提前下调 TTL，切换后旧缓存长期不退，无法形成可控的传播窗口。"
+          },
+          {
+            "source": "cache-layers",
+            "target": "old-new-coexistence",
+            "relation": "required",
+            "reason": "多级缓存剩余时间不同，是新旧地址同时出现的直接机制。"
+          },
+          {
+            "source": "record-switch-and-propagation",
+            "target": "old-new-coexistence",
+            "relation": "required",
+            "reason": "权威端已更新而缓存端未更新，二者并存才可解释。"
+          },
+          {
+            "source": "old-new-coexistence",
+            "target": "goal",
+            "relation": "required",
+            "reason": "缺少并存原因的解释，就无法回答目标中的判断问题。"
+          },
+          {
+            "source": "post-migration-ttl-restore",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "回填 TTL 不影响并存现象的解释，但使迁移流程闭环。"
+          },
+          {
+            "source": "ttl-semantics",
+            "target": "explore-1",
+            "relation": "related",
+            "reason": "它与 TTL 倒计时直接相关，能解释迁移窗口内“TTL 已到期却仍返回旧地址”的额外情况，帮助更准确判断设备解析结果。"
+          }
+        ],
+        "routeBefore": {
+          "nodes": [
+            {
+              "id": "cache-layers",
+              "title": "多级缓存与各自独立的 TTL"
+            },
+            {
+              "id": "pre-migration-ttl-lowering",
+              "title": "迁移前下调 TTL"
+            },
+            {
+              "id": "record-switch-and-propagation",
+              "title": "记录切换与传播窗口"
+            },
+            {
+              "id": "old-new-coexistence",
+              "title": "新旧地址并存的时间差"
+            }
+          ],
+          "cost": [
+            28,
+            47
+          ],
+          "nextId": "cache-layers",
+          "choices": []
+        },
+        "routeAfter": {
+          "nodes": [
+            {
+              "id": "cache-layers",
+              "title": "多级缓存与各自独立的 TTL"
+            },
+            {
+              "id": "pre-migration-ttl-lowering",
+              "title": "迁移前下调 TTL"
+            },
+            {
+              "id": "record-switch-and-propagation",
+              "title": "记录切换与传播窗口"
+            },
+            {
+              "id": "old-new-coexistence",
+              "title": "新旧地址并存的时间差"
+            }
+          ],
+          "cost": [
+            28,
+            47
+          ],
+          "nextId": "cache-layers",
+          "choices": []
+        }
+      },
+      "at": "2026-12-02T15:24:39.823Z"
+    }
+  ]
+}

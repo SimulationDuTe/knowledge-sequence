@@ -1,0 +1,118 @@
+{
+  "phase": "after",
+  "mode": "Edge 实际 UI；草稿、分支复现及故障使用固定回包，来源与初始地图来自此前真实接口",
+  "checks": [
+    {
+      "action": "draft",
+      "switched": true,
+      "refreshed": true
+    },
+    {
+      "action": "branch",
+      "viewportBefore": "matrix(0.65, 0, 0, 0.65, 463.05, 175.55)",
+      "viewportAfter": "matrix(0.65, 0, 0, 0.65, 463.05, 175.55)",
+      "routeBefore": "40–85 分钟",
+      "routeAfter": "40–85 分钟",
+      "related": true,
+      "located": true,
+      "nodes": 9
+    },
+    {
+      "action": "search-transport-timeout",
+      "message": "暂时无法连接学习服务，请检查连接后重试。",
+      "renderedLinks": 0
+    },
+    {
+      "action": "search-http-error",
+      "message": "知乎资料响应超时，请稍后重试。",
+      "renderedLinks": 0
+    },
+    {
+      "action": "search-empty",
+      "message": "查询「受控空结果」 · 未找到结果",
+      "renderedLinks": 0
+    },
+    {
+      "action": "search-recovery",
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "title": "第 9 课:INNER JOIN 与 LEFT JOIN - 知乎",
+            "publisher": "佟冬雨",
+            "url": "https://zhuanlan.zhihu.com/p/2086195820479647852?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "date": "2026-09-23",
+            "summary": "王五没有任何选课记录。\n1. 普通 JOIN 会发生什么？\n执行：\n结果：\nname\tcourse_id\n张三\t1\n李四\t1\n王五呢？\n消失了。\n因为数据库尝试匹配：\n普通 JOIN 只留下：\n两边成功匹配的行。\n这种 JOIN 更完整的名字就是：\nINNER JOIN\n所以下面两个在这种情况下含义相同：\n和：\n2. INNER JOIN 的核心\n可以想成两个集合：\nINNER JOIN 只要：\n所以：\n一句话：\nINNER JOIN = 只保留匹配成功的。\n3. 但如果我就是想看到王五呢？\n比如学校管理员问：\n 列出所有学生以及他们的选课情况，包括没有选课的学生。\n这时候 INNER JOIN 就不够用了。\n我们需要：\nLEFT ",
+            "reason": "题名提到 LEFT、JOIN"
+          },
+          {
+            "title": "理解 SQL JOIN: ON 与 WHERE 的区别 - 知乎",
+            "publisher": "长空",
+            "url": "https://zhuanlan.zhihu.com/p/2008941990541288287?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "date": "2026-02-22",
+            "summary": "在写 SQL JOIN 时，ON 和 WHERE 经常一起出现，看起来有点像可以互换。但它们的作用并不相同，尤其在使用外连接（LEFT / RIGHT / FULL JOIN）时，放错地方甚至会让结果完全变样。\n本文从以下几个方面解释：\n・JOIN、ON、WHERE 各自负责什么\n・它们在功能上的差异（特别是 LEFT / RIGHT JOIN）\n・对性能的影响\n・可读性、可维护性及常见坑\n示例使用标准 SQL，大部分数据库（MySQL、PostgreSQL、SQL Server、Oracle 等）都适用。\n1. 基本概念\n1.1 JOIN 是做什么的？\nJOIN 用来根据某种关联条件，将两个（或多个）表的行组合在一起。\n常见的 J",
+            "reason": "题名提到 JOIN"
+          },
+          {
+            "title": "PostgreSQL 联表查询 - 知乎",
+            "publisher": "陌亿",
+            "url": "https://zhuanlan.zhihu.com/p/2024098629388968131?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "date": "2026-04-05",
+            "summary": "-- 多个 AND 条件（推荐）\nSELECT *\nFROM orders o\nINNER JOIN customers c\n    ON o.customer_id = c.id\n    AND o.status = 'active';\n\n-- 多个 OR 条件（注意：可能导致性能问题）\nSELECT *\nFROM orders o\nINNER JOIN products p\n    ON p.category = '电子产品'\n    OR p.price > 1000;\n⚠️ 警告：连接条件中使用 OR 时可能引发性能问题。\n 原因分析：\n \n・AND 条件（如 ON o.customer_id = c.id AND o.st",
+            "reason": "题名提到 PostgreSQL"
+          },
+          {
+            "title": "PostgreSQL 16 实战入门:从安装到高级特性,Ubuntu 手把手教程 - 知乎",
+            "publisher": "皎隅",
+            "url": "https://zhuanlan.zhihu.com/p/2053889953868920130?utm_medium=openapi_platform&utm_source=b38f6831b176",
+            "date": "2026-06-27",
+            "summary": " name | 选课数 |        课程列表\n------+--------+------------------------\n 周杰 |      2 | 操作系统, 计算机网络\n 张伟 |      2 | 数据库原理, 操作系统\n 李娜 |      2 | 数据库原理, 计算机网络\n 王芳 |      2 | 操作系统, 数据结构\n 刘洋 |      1 | 数据库原理\n 孙丽 |      1 | 数据库原理\n 赵磊 |      1 | 数据结构\n 陈静 |      1 | 计算机网络\n(8 rows)\nRIGHT JOIN\nSELECT c.course_name, COUNT(e.student_id) ",
+            "reason": "题名提到 PostgreSQL"
+          }
+        ],
+        "query": "PostgreSQL LEFT JOIN 的保留行为",
+        "source": "zhihu",
+        "fetchedAt": "2026-12-02T17:01:56.554Z"
+      }
+    },
+    {
+      "action": "goal-prerequisites",
+      "stayedBlocked": true,
+      "couldGenerate": false
+    },
+    {
+      "action": "goal-ready",
+      "title": "用 LEFT JOIN 找出从未下单的客户并理解行数与计数变化",
+      "route": "0–0 分钟"
+    },
+    {
+      "action": "mobile",
+      "starting": "matrix(0.88, 0, 0, 0.88, 108.96, 118.16)",
+      "overview": "matrix(0.381625, 0, 0, 0.381625, 20, 66.318)",
+      "touchZoom": "matrix(0.457951, 0, 0, 0.457951, -12.4, 48.3816)",
+      "touched": "matrix(0.457951, 0, 0, 0.457951, 27.6, 68.3816)",
+      "title": "LEFT JOIN 的保留行为",
+      "width": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "drawerClosed": true,
+      "tapOpened": true,
+      "taps": [
+        {
+          "type": "touchstart",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        },
+        {
+          "type": "touchend",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        },
+        {
+          "type": "click",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        }
+      ]
+    }
+  ],
+  "browserErrors": []
+}

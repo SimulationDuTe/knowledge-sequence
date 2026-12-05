@@ -1,0 +1,1081 @@
+{
+  "key": "dijkstra",
+  "goal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+  "known": "我会 BFS、队列、数组和基本循环。",
+  "attempts": [
+    {
+      "status": 200,
+      "ms": 8493,
+      "body": {
+        "title": "用 Dijkstra 在非负带权图上求最短路径",
+        "criterion": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "nonnegative-weighted-graph",
+            "title": "非负带权图",
+            "summary": "边权表示通行代价且所有边权大于等于 0 的有向或无向图，路径长度是沿途边权之和。",
+            "reason": "Dijkstra 的正确性依赖边权非负，先明确问题对象才能理解算法适用范围。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "概念直观，需区分边数与边权之和。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "非负带权图",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "bfs-edge-count",
+            "title": "BFS 按边数分层",
+            "summary": "BFS 用队列按跳数逐层扩展，首次到达某点得到的是边数最少的路径。",
+            "reason": "用它对照目标中的距离定义，才能解释普通 BFS 为何不能直接给出加权最短路径。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "用户已会 BFS，仅需回顾其距离含义。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "BFS 按边数分层",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          },
+          {
+            "id": "weighted-vs-unweighted",
+            "title": "边数与权重的差异",
+            "summary": "边数最少的路径总权值不一定最小，一条跳数多的路径可能因每条边权很小而总代价更低。",
+            "reason": "这是不能直接用普通 BFS 的核心原因，需要给出反例说明。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需构造或理解一个小反例。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "边数与权重的差异",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "priority-queue",
+            "title": "优先队列取最小距离",
+            "summary": "用优先队列（最小堆）保存待处理顶点的当前距离，每次取出距离最小者。",
+            "reason": "Dijkstra 用最小堆替代 BFS 的先进先出队列，把按层扩展改成按当前距离扩展。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需理解堆的取最小操作，用户已有数组和循环基础。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "优先队列取最小距离",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 252
+            }
+          },
+          {
+            "id": "distance-array",
+            "title": "距离数组与初始化",
+            "summary": "起点距离设为 0，其余设为无穷大；每次确定一个顶点后更新其邻居的更短距离。",
+            "reason": "距离数组记录当前已知最短距离，是手算松弛的载体。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "数组操作用户已掌握，重点是初始化与更新规则。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "距离数组与初始化",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 378
+            }
+          },
+          {
+            "id": "relaxation",
+            "title": "距离松弛",
+            "summary": "对边 u→v，若 dist[u]+w(u,v)<dist[v]，则把 dist[v] 更新为 dist[u]+w(u,v)。",
+            "reason": "目标明确要求手算一次松弛，这是算法的最小操作单元。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "公式简单，需要一次完整手算练习。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "距离松弛",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 126
+            }
+          },
+          {
+            "id": "settled-set",
+            "title": "已确定顶点集合",
+            "summary": "每次取出最小距离顶点后将其标记为已确定，之后不再更新它的距离。",
+            "reason": "该性质保证算法正确且每个顶点只处理一次，也解释为何边权不能为负。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需理解贪心选择成立的前提。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "已确定顶点集合",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 504
+            }
+          },
+          {
+            "id": "hand-computation",
+            "title": "手算一次完整求解",
+            "summary": "在一个 2–4 个顶点的小图上逐步执行初始化、取最小、松弛、标记，记录每步距离变化并读出最短距离。",
+            "reason": "这是完成标准中可验证的能力，把前述概念落到一次具体演算。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需要几步表格推演，不必复杂。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "手算一次完整求解",
+            "depth": 0,
+            "position": {
+              "x": 456,
+              "y": 0
+            }
+          },
+          {
+            "id": "goal",
+            "title": "用 Dijkstra 在非负带权图上求最短路径",
+            "summary": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "用 Dijkstra 在非负带权图上求最短路径",
+            "position": {
+              "x": 684,
+              "y": 0
+            },
+            "depth": 0
+          }
+        ],
+        "edges": [
+          {
+            "source": "nonnegative-weighted-graph",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不明确边权和为 0 以上的约束，就无法说明算法适用条件。"
+          },
+          {
+            "source": "bfs-edge-count",
+            "target": "weighted-vs-unweighted",
+            "relation": "required",
+            "reason": "不理解 BFS 求的是最少边数，就无法对照出加权场景的差异。"
+          },
+          {
+            "source": "weighted-vs-unweighted",
+            "target": "goal",
+            "relation": "required",
+            "reason": "这是回答为何不能直接用普通 BFS 的关键论证。"
+          },
+          {
+            "source": "priority-queue",
+            "target": "goal",
+            "relation": "required",
+            "reason": "Dijkstra 的核心机制是按当前距离取最小，缺少它无法解释算法流程。"
+          },
+          {
+            "source": "distance-array",
+            "target": "relaxation",
+            "relation": "required",
+            "reason": "没有距离数组就无处记录和比较松弛结果。"
+          },
+          {
+            "source": "relaxation",
+            "target": "hand-computation",
+            "relation": "required",
+            "reason": "手算求解必须能正确执行每一步松弛。"
+          },
+          {
+            "source": "settled-set",
+            "target": "hand-computation",
+            "relation": "required",
+            "reason": "不标记已确定顶点，手算步骤会混乱且无法说明终止条件。"
+          },
+          {
+            "source": "hand-computation",
+            "target": "goal",
+            "relation": "required",
+            "reason": "目标要求能实际手算一次距离松弛，这是最终可验证的能力。"
+          },
+          {
+            "source": "priority-queue",
+            "target": "settled-set",
+            "relation": "suggested",
+            "reason": "理解取最小与标记确定的关系有助于掌握贪心结构。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "bfs-edge-count",
+            "excerpt": "我会 BFS、队列"
+          },
+          {
+            "nodeId": "distance-array",
+            "excerpt": "数组"
+          },
+          {
+            "nodeId": "hand-computation",
+            "excerpt": "基本循环"
+          }
+        ]
+      }
+    }
+  ],
+  "initial": {
+    "id": "e27b63c4-0527-42ed-b11b-2d9e4dac5074",
+    "goal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+    "known": "我会 BFS、队列、数组和基本循环。",
+    "graph": {
+      "title": "用 Dijkstra 在非负带权图上求最短路径",
+      "criterion": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "nonnegative-weighted-graph",
+          "title": "非负带权图",
+          "summary": "边权表示通行代价且所有边权大于等于 0 的有向或无向图，路径长度是沿途边权之和。",
+          "reason": "Dijkstra 的正确性依赖边权非负，先明确问题对象才能理解算法适用范围。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念直观，需区分边数与边权之和。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "非负带权图",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "bfs-edge-count",
+          "title": "BFS 按边数分层",
+          "summary": "BFS 用队列按跳数逐层扩展，首次到达某点得到的是边数最少的路径。",
+          "reason": "用它对照目标中的距离定义，才能解释普通 BFS 为何不能直接给出加权最短路径。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "用户已会 BFS，仅需回顾其距离含义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "BFS 按边数分层",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "weighted-vs-unweighted",
+          "title": "边数与权重的差异",
+          "summary": "边数最少的路径总权值不一定最小，一条跳数多的路径可能因每条边权很小而总代价更低。",
+          "reason": "这是不能直接用普通 BFS 的核心原因，需要给出反例说明。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需构造或理解一个小反例。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "边数与权重的差异",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "priority-queue",
+          "title": "优先队列取最小距离",
+          "summary": "用优先队列（最小堆）保存待处理顶点的当前距离，每次取出距离最小者。",
+          "reason": "Dijkstra 用最小堆替代 BFS 的先进先出队列，把按层扩展改成按当前距离扩展。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解堆的取最小操作，用户已有数组和循环基础。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "优先队列取最小距离",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "distance-array",
+          "title": "距离数组与初始化",
+          "summary": "起点距离设为 0，其余设为无穷大；每次确定一个顶点后更新其邻居的更短距离。",
+          "reason": "距离数组记录当前已知最短距离，是手算松弛的载体。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "数组操作用户已掌握，重点是初始化与更新规则。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "距离数组与初始化",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "relaxation",
+          "title": "距离松弛",
+          "summary": "对边 u→v，若 dist[u]+w(u,v)<dist[v]，则把 dist[v] 更新为 dist[u]+w(u,v)。",
+          "reason": "目标明确要求手算一次松弛，这是算法的最小操作单元。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "公式简单，需要一次完整手算练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "距离松弛",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "settled-set",
+          "title": "已确定顶点集合",
+          "summary": "每次取出最小距离顶点后将其标记为已确定，之后不再更新它的距离。",
+          "reason": "该性质保证算法正确且每个顶点只处理一次，也解释为何边权不能为负。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解贪心选择成立的前提。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "已确定顶点集合",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 504
+          }
+        },
+        {
+          "id": "hand-computation",
+          "title": "手算一次完整求解",
+          "summary": "在一个 2–4 个顶点的小图上逐步执行初始化、取最小、松弛、标记，记录每步距离变化并读出最短距离。",
+          "reason": "这是完成标准中可验证的能力，把前述概念落到一次具体演算。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要几步表格推演，不必复杂。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "手算一次完整求解",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 Dijkstra 在非负带权图上求最短路径",
+          "summary": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 Dijkstra 在非负带权图上求最短路径",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "nonnegative-weighted-graph",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不明确边权和为 0 以上的约束，就无法说明算法适用条件。"
+        },
+        {
+          "source": "bfs-edge-count",
+          "target": "weighted-vs-unweighted",
+          "relation": "required",
+          "reason": "不理解 BFS 求的是最少边数，就无法对照出加权场景的差异。"
+        },
+        {
+          "source": "weighted-vs-unweighted",
+          "target": "goal",
+          "relation": "required",
+          "reason": "这是回答为何不能直接用普通 BFS 的关键论证。"
+        },
+        {
+          "source": "priority-queue",
+          "target": "goal",
+          "relation": "required",
+          "reason": "Dijkstra 的核心机制是按当前距离取最小，缺少它无法解释算法流程。"
+        },
+        {
+          "source": "distance-array",
+          "target": "relaxation",
+          "relation": "required",
+          "reason": "没有距离数组就无处记录和比较松弛结果。"
+        },
+        {
+          "source": "relaxation",
+          "target": "hand-computation",
+          "relation": "required",
+          "reason": "手算求解必须能正确执行每一步松弛。"
+        },
+        {
+          "source": "settled-set",
+          "target": "hand-computation",
+          "relation": "required",
+          "reason": "不标记已确定顶点，手算步骤会混乱且无法说明终止条件。"
+        },
+        {
+          "source": "hand-computation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标要求能实际手算一次距离松弛，这是最终可验证的能力。"
+        },
+        {
+          "source": "priority-queue",
+          "target": "settled-set",
+          "relation": "suggested",
+          "reason": "理解取最小与标记确定的关系有助于掌握贪心结构。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "bfs-edge-count",
+          "excerpt": "我会 BFS、队列"
+        },
+        {
+          "nodeId": "distance-array",
+          "excerpt": "数组"
+        },
+        {
+          "nodeId": "hand-computation",
+          "excerpt": "基本循环"
+        }
+      ]
+    },
+    "declared": [],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+          "originalKnown": "我会 BFS、队列、数组和基本循环。",
+          "candidates": [
+            {
+              "nodeId": "bfs-edge-count",
+              "excerpt": "我会 BFS、队列"
+            },
+            {
+              "nodeId": "distance-array",
+              "excerpt": "数组"
+            },
+            {
+              "nodeId": "hand-computation",
+              "excerpt": "基本循环"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "nonnegative-weighted-graph",
+                "title": "非负带权图"
+              },
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              40,
+              80
+            ],
+            "nextId": "nonnegative-weighted-graph",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "nonnegative-weighted-graph",
+                "title": "非负带权图"
+              },
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              40,
+              80
+            ],
+            "nextId": "nonnegative-weighted-graph",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:42.841Z"
+      }
+    ]
+  },
+  "adjusted": {
+    "id": "e27b63c4-0527-42ed-b11b-2d9e4dac5074",
+    "goal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+    "known": "我会 BFS、队列、数组和基本循环。",
+    "graph": {
+      "title": "用 Dijkstra 在非负带权图上求最短路径",
+      "criterion": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "nonnegative-weighted-graph",
+          "title": "非负带权图",
+          "summary": "边权表示通行代价且所有边权大于等于 0 的有向或无向图，路径长度是沿途边权之和。",
+          "reason": "Dijkstra 的正确性依赖边权非负，先明确问题对象才能理解算法适用范围。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念直观，需区分边数与边权之和。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "非负带权图",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "bfs-edge-count",
+          "title": "BFS 按边数分层",
+          "summary": "BFS 用队列按跳数逐层扩展，首次到达某点得到的是边数最少的路径。",
+          "reason": "用它对照目标中的距离定义，才能解释普通 BFS 为何不能直接给出加权最短路径。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "用户已会 BFS，仅需回顾其距离含义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "BFS 按边数分层",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "weighted-vs-unweighted",
+          "title": "边数与权重的差异",
+          "summary": "边数最少的路径总权值不一定最小，一条跳数多的路径可能因每条边权很小而总代价更低。",
+          "reason": "这是不能直接用普通 BFS 的核心原因，需要给出反例说明。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需构造或理解一个小反例。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "边数与权重的差异",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "priority-queue",
+          "title": "优先队列取最小距离",
+          "summary": "用优先队列（最小堆）保存待处理顶点的当前距离，每次取出距离最小者。",
+          "reason": "Dijkstra 用最小堆替代 BFS 的先进先出队列，把按层扩展改成按当前距离扩展。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解堆的取最小操作，用户已有数组和循环基础。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "优先队列取最小距离",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "distance-array",
+          "title": "距离数组与初始化",
+          "summary": "起点距离设为 0，其余设为无穷大；每次确定一个顶点后更新其邻居的更短距离。",
+          "reason": "距离数组记录当前已知最短距离，是手算松弛的载体。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "数组操作用户已掌握，重点是初始化与更新规则。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "距离数组与初始化",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "relaxation",
+          "title": "距离松弛",
+          "summary": "对边 u→v，若 dist[u]+w(u,v)<dist[v]，则把 dist[v] 更新为 dist[u]+w(u,v)。",
+          "reason": "目标明确要求手算一次松弛，这是算法的最小操作单元。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "公式简单，需要一次完整手算练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "距离松弛",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "settled-set",
+          "title": "已确定顶点集合",
+          "summary": "每次取出最小距离顶点后将其标记为已确定，之后不再更新它的距离。",
+          "reason": "该性质保证算法正确且每个顶点只处理一次，也解释为何边权不能为负。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需理解贪心选择成立的前提。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "已确定顶点集合",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 504
+          }
+        },
+        {
+          "id": "hand-computation",
+          "title": "手算一次完整求解",
+          "summary": "在一个 2–4 个顶点的小图上逐步执行初始化、取最小、松弛、标记，记录每步距离变化并读出最短距离。",
+          "reason": "这是完成标准中可验证的能力，把前述概念落到一次具体演算。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要几步表格推演，不必复杂。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "手算一次完整求解",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 Dijkstra 在非负带权图上求最短路径",
+          "summary": "给定非负带权图，能说明普通 BFS 按边数最少搜索、无法处理边权差异的原因，并用 Dijkstra 维护按当前距离排序的待处理集合，手算至少一次距离松弛得到正确最短距离。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 Dijkstra 在非负带权图上求最短路径",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "nonnegative-weighted-graph",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不明确边权和为 0 以上的约束，就无法说明算法适用条件。"
+        },
+        {
+          "source": "bfs-edge-count",
+          "target": "weighted-vs-unweighted",
+          "relation": "required",
+          "reason": "不理解 BFS 求的是最少边数，就无法对照出加权场景的差异。"
+        },
+        {
+          "source": "weighted-vs-unweighted",
+          "target": "goal",
+          "relation": "required",
+          "reason": "这是回答为何不能直接用普通 BFS 的关键论证。"
+        },
+        {
+          "source": "priority-queue",
+          "target": "goal",
+          "relation": "required",
+          "reason": "Dijkstra 的核心机制是按当前距离取最小，缺少它无法解释算法流程。"
+        },
+        {
+          "source": "distance-array",
+          "target": "relaxation",
+          "relation": "required",
+          "reason": "没有距离数组就无处记录和比较松弛结果。"
+        },
+        {
+          "source": "relaxation",
+          "target": "hand-computation",
+          "relation": "required",
+          "reason": "手算求解必须能正确执行每一步松弛。"
+        },
+        {
+          "source": "settled-set",
+          "target": "hand-computation",
+          "relation": "required",
+          "reason": "不标记已确定顶点，手算步骤会混乱且无法说明终止条件。"
+        },
+        {
+          "source": "hand-computation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标要求能实际手算一次距离松弛，这是最终可验证的能力。"
+        },
+        {
+          "source": "priority-queue",
+          "target": "settled-set",
+          "relation": "suggested",
+          "reason": "理解取最小与标记确定的关系有助于掌握贪心结构。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "bfs-edge-count",
+          "excerpt": "我会 BFS、队列"
+        },
+        {
+          "nodeId": "distance-array",
+          "excerpt": "数组"
+        },
+        {
+          "nodeId": "hand-computation",
+          "excerpt": "基本循环"
+        }
+      ]
+    },
+    "declared": [
+      "nonnegative-weighted-graph"
+    ],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "使用 Dijkstra 算法找到非负带权图上的最短路径，能解释为什么不能直接用普通 BFS，还能手算一次距离松弛。",
+          "originalKnown": "我会 BFS、队列、数组和基本循环。",
+          "candidates": [
+            {
+              "nodeId": "bfs-edge-count",
+              "excerpt": "我会 BFS、队列"
+            },
+            {
+              "nodeId": "distance-array",
+              "excerpt": "数组"
+            },
+            {
+              "nodeId": "hand-computation",
+              "excerpt": "基本循环"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "nonnegative-weighted-graph",
+                "title": "非负带权图"
+              },
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              40,
+              80
+            ],
+            "nextId": "nonnegative-weighted-graph",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "nonnegative-weighted-graph",
+                "title": "非负带权图"
+              },
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              40,
+              80
+            ],
+            "nextId": "nonnegative-weighted-graph",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:42.841Z"
+      },
+      {
+        "action": "调整已有知识",
+        "detail": {
+          "id": "nonnegative-weighted-graph",
+          "before": {
+            "nodes": [
+              {
+                "id": "nonnegative-weighted-graph",
+                "title": "非负带权图"
+              },
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              40,
+              80
+            ],
+            "nextId": "nonnegative-weighted-graph",
+            "choices": []
+          },
+          "after": {
+            "nodes": [
+              {
+                "id": "bfs-edge-count",
+                "title": "BFS 按边数分层"
+              },
+              {
+                "id": "weighted-vs-unweighted",
+                "title": "边数与权重的差异"
+              },
+              {
+                "id": "priority-queue",
+                "title": "优先队列取最小距离"
+              },
+              {
+                "id": "distance-array",
+                "title": "距离数组与初始化"
+              },
+              {
+                "id": "relaxation",
+                "title": "距离松弛"
+              },
+              {
+                "id": "settled-set",
+                "title": "已确定顶点集合"
+              },
+              {
+                "id": "hand-computation",
+                "title": "手算一次完整求解"
+              }
+            ],
+            "cost": [
+              35,
+              70
+            ],
+            "nextId": "bfs-edge-count",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:43.367Z"
+      }
+    ]
+  },
+  "errors": []
+}

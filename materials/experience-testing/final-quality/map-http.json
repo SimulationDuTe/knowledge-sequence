@@ -1,0 +1,197 @@
+{
+  "input": {
+    "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+    "known": "我理解 HTTP 请求、响应与头字段。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\n  \"title\": \"理解 HTTP 缓存新鲜度与条件验证\",\n  \"goalId\": \"goal\",\n  \"nodes\": [\n    {\n      \"id\": \"goal\",\n      \"title\": \"区分缓存直接复用与条件验证后返回 304\",\n      \"summary\": \"能依据 max-age 与新鲜度判断缓存是否可被直接复用；当需要验证时，能构造带 If-None-Match 的条件请求，并解释资源未变时返回 304 并使用已有响应体。\",\n      \"reason\": \"这是当前学习目标本身。\",\n      \"cost\": [20, 30],\n      \"costReason\": \"需要综合新鲜度、年龄与条件请求三部分知识并完成对比练习。\"\n    },\n    {\n      \"id\": \"cache-control-max-age\",\n      \"title\": \"Cache-Control max-age 与新鲜寿命\",\n      \"summary\": \"max-age 以秒为单位声明响应从生成时刻算起的时长约束，它与响应年龄共同决定新鲜寿命；它不是从客户端收到响应时重新计时的有效期。\",\n      \"reason\": \"没有它就无法判断缓存何时仍新鲜、可以不经验证直接复用。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"概念较小，配合一道计算新鲜寿命的小练习即可理解。\"\n    },\n    {\n      \"id\": \"current-age\",\n      \"title\": \"响应当前年龄的计算\",\n      \"summary\": \"按 RFC 9111，缓存判定新鲜度时要比较响应当前年龄与新鲜寿命；当前年龄可能包含 Age 头字段以及响应在缓存中的停留时间，而不是从客户端收到响应时重新计时。\",\n      \"reason\": \"缺少年龄概念会把 max-age 误当成收到响应后的倒计时，导致直接复用判断错误。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"需要理解 Date、Age 与本地停留时间的组合，并做一次年龄估算练习。\"\n    },\n    {\n      \"id\": \"revalidation-trigger\",\n      \"title\": \"过期与需要验证的触发条件\",\n      \"summary\": \"缓存不再新鲜时通常需要向源服务器验证；但规范允许在有明确许可且无禁止条件时复用陈旧副本，no-cache 要求成功验证后才可复用，适用的 must-revalidate 禁止未经验证复用陈旧副本。\",\n      \"reason\": \"它决定目标中所说的从直接复用转向条件验证的边界，缺少它会把过期一律等同于必须重新获取。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"需要辨析常见指令的许可与禁止差别，配合判断小题。\"\n    },\n    {\n      \"id\": \"etag-validator\",\n      \"title\": \"ETag 作为响应验证器\",\n      \"summary\": \"ETag 是服务器为响应表示的特定版本提供的验证器标识，用于后续条件请求中判断资源表示是否发生变化。\",\n      \"reason\": \"没有 ETag 就无法形成 If-None-Match 的验证条件，也就不能可靠区分表示是否未变。\",\n      \"cost\": [5, 10],\n      \"costReason\": \"概念直观，理解其标识版本的作用即可。\"\n    },\n    {\n      \"id\": \"conditional-request-304\",\n      \"title\": \"If-None-Match 条件请求与 304 响应\",\n      \"summary\": \"客户端在重新验证时带上 If-None-Match 携带已有 ETag；源服务器判断资源未变时返回 304，不带响应体，客户端用更新的元数据复用已有响应体。\",\n      \"reason\": \"这是再验证路径的核心机制，缺少它就无法说明返回 304 后如何复用已有响应体。\",\n      \"cost\": [10, 15],\n      \"costReason\": \"需要理解请求头与状态码配合，并完成一次模拟条件请求的小练习。\"\n    }\n  ],\n  \"edges\": [\n    {\n      \"source\": \"cache-control-max-age\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"无法根据 max-age 判断新鲜寿命，就不能可靠区分可直接复用与需要验证。\"\n    },\n    {\n      \"source\": \"current-age\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不计算当前年龄，就无法与新鲜寿命比较，直接复用的判断会出错。\"\n    },\n    {\n      \"source\": \"revalidation-trigger\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"不清楚何时需要验证以及 no-cache、must-revalidate 的约束，就无法正确划分两条路线。\"\n    },\n    {\n      \"source\": \"etag-validator\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"没有 ETag 就无法形成 If-None-Match 条件，再验证路径无法完成。\"\n    },\n    {\n      \"source\": \"conditional-request-304\",\n      \"target\": \"goal\",\n      \"relation\": \"required\",\n      \"reason\": \"缺少条件请求与 304 的机制，就无法解释验证未变后如何复用已有响应体。\"\n    }\n  ],\n  \"checks\": [\n    {\n      \"text\": \"给定 max-age 与包含 Age 和缓存停留时间的年龄数据，正确判断缓存是否新鲜并可被直接复用。\",\n      \"nodes\": [\"cache-control-max-age\", \"current-age\"]\n    },\n    {\n      \"text\": \"给定缓存已过期或受 no-cache、must-revalidate 约束的场景，正确选择走验证流程，并说明哪些情况下允许复用陈旧副本。\",\n      \"nodes\": [\"revalidation-trigger\"]\n    },\n    {\n      \"text\": \"能描述带 If-None-Match 的条件请求，并说明资源未变时返回 304 且用更新的元数据复用已有响应体。\",\n      \"nodes\": [\"etag-validator\", \"conditional-request-304\"]\n    }\n  ],\n  \"knownMatches\": [\n    {\n      \"nodeId\": \"conditional-request-304\",\n      \"excerpt\": \"我理解 HTTP 请求、响应与头字段。\"\n    }\n  ]\n}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "title": "理解 HTTP 缓存新鲜度与条件验证",
+      "criterion": "给定 max-age 与包含 Age 和缓存停留时间的年龄数据，正确判断缓存是否新鲜并可被直接复用；给定缓存已过期或受 no-cache、must-revalidate 约束的场景，正确选择走验证流程，并说明哪些情况下允许复用陈旧副本；能描述带 If-None-Match 的条件请求，并说明资源未变时返回 304 且用更新的元数据复用已有响应体",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "理解 HTTP 缓存新鲜度与条件验证",
+          "summary": "给定 max-age 与包含 Age 和缓存停留时间的年龄数据，正确判断缓存是否新鲜并可被直接复用；给定缓存已过期或受 no-cache、must-revalidate 约束的场景，正确选择走验证流程，并说明哪些情况下允许复用陈旧副本；能描述带 If-None-Match 的条件请求，并说明资源未变时返回 304 且用更新的元数据复用已有响应体",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "理解 HTTP 缓存新鲜度与条件验证",
+          "position": {
+            "x": 228,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "cache-control-max-age",
+          "title": "Cache-Control max-age 与新鲜寿命",
+          "summary": "max-age 以秒为单位声明响应从生成时刻算起的时长约束，它与响应年龄共同决定新鲜寿命；它不是从客户端收到响应时重新计时的有效期。",
+          "reason": "没有它就无法判断缓存何时仍新鲜、可以不经验证直接复用。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念较小，配合一道计算新鲜寿命的小练习即可理解。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "Cache-Control max-age 与新鲜寿命",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "current-age",
+          "title": "响应当前年龄的计算",
+          "summary": "按 RFC 9111，缓存判定新鲜度时要比较响应当前年龄与新鲜寿命；当前年龄可能包含 Age 头字段以及响应在缓存中的停留时间，而不是从客户端收到响应时重新计时。",
+          "reason": "缺少年龄概念会把 max-age 误当成收到响应后的倒计时，导致直接复用判断错误。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要理解 Date、Age 与本地停留时间的组合，并做一次年龄估算练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "响应当前年龄的计算",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "revalidation-trigger",
+          "title": "过期与需要验证的触发条件",
+          "summary": "缓存不再新鲜时通常需要向源服务器验证；但规范允许在有明确许可且无禁止条件时复用陈旧副本，no-cache 要求成功验证后才可复用，适用的 must-revalidate 禁止未经验证复用陈旧副本。",
+          "reason": "它决定目标中所说的从直接复用转向条件验证的边界，缺少它会把过期一律等同于必须重新获取。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要辨析常见指令的许可与禁止差别，配合判断小题。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "过期与需要验证的触发条件",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "etag-validator",
+          "title": "ETag 作为响应验证器",
+          "summary": "ETag 是服务器为响应表示的特定版本提供的验证器标识，用于后续条件请求中判断资源表示是否发生变化。",
+          "reason": "没有 ETag 就无法形成 If-None-Match 的验证条件，也就不能可靠区分表示是否未变。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念直观，理解其标识版本的作用即可。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "ETag 作为响应验证器",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "conditional-request-304",
+          "title": "If-None-Match 条件请求与 304 响应",
+          "summary": "客户端在重新验证时带上 If-None-Match 携带已有 ETag；源服务器判断资源未变时返回 304，不带响应体，客户端用更新的元数据复用已有响应体。",
+          "reason": "这是再验证路径的核心机制，缺少它就无法说明返回 304 后如何复用已有响应体。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要理解请求头与状态码配合，并完成一次模拟条件请求的小练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "If-None-Match 条件请求与 304 响应",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 504
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "cache-control-max-age",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法根据 max-age 判断新鲜寿命，就不能可靠区分可直接复用与需要验证。"
+        },
+        {
+          "source": "current-age",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不计算当前年龄，就无法与新鲜寿命比较，直接复用的判断会出错。"
+        },
+        {
+          "source": "revalidation-trigger",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不清楚何时需要验证以及 no-cache、must-revalidate 的约束，就无法正确划分两条路线。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "goal",
+          "relation": "required",
+          "reason": "没有 ETag 就无法形成 If-None-Match 条件，再验证路径无法完成。"
+        },
+        {
+          "source": "conditional-request-304",
+          "target": "goal",
+          "relation": "required",
+          "reason": "缺少条件请求与 304 的机制，就无法解释验证未变后如何复用已有响应体。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "conditional-request-304",
+          "excerpt": "我理解 HTTP 请求、响应与头字段。"
+        }
+      ]
+    }
+  },
+  "route": {
+    "ids": [
+      "cache-control-max-age",
+      "current-age",
+      "revalidation-trigger",
+      "etag-validator",
+      "conditional-request-304"
+    ],
+    "titles": [
+      "Cache-Control max-age 与新鲜寿命",
+      "响应当前年龄的计算",
+      "过期与需要验证的触发条件",
+      "ETag 作为响应验证器",
+      "If-None-Match 条件请求与 304 响应"
+    ],
+    "cost": [
+      35,
+      60
+    ],
+    "choices": []
+  }
+}

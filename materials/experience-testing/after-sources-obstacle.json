@@ -1,0 +1,62 @@
+{
+  "node": "LEFT JOIN 的保留行为",
+  "diagnostic": "正确给出 JOIN 总共有 4 行及其来源",
+  "permalinks": [
+    {
+      "link": "https://zhuanlan.zhihu.com/p/705726432?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "opened": "https://zhuanlan.zhihu.com/p/705726432?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "status": 403,
+      "title": "",
+      "responseMatchesTitle": false
+    },
+    {
+      "link": "https://zhuanlan.zhihu.com/p/2023918608997171284?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "opened": "https://zhuanlan.zhihu.com/p/2023918608997171284?utm_medium=openapi_platform&utm_source=b38f6831b176",
+      "status": 403,
+      "title": "",
+      "responseMatchesTitle": false
+    }
+  ],
+  "result": {
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "title": "PostgreSQL中的几种join - 知乎",
+          "publisher": "陈序猿技术后花园",
+          "url": "https://zhuanlan.zhihu.com/p/705726432?utm_medium=openapi_platform&utm_source=b38f6831b176",
+          "date": "2024-06-27",
+          "summary": "示例\nSELECT e.emp_id, e.emp_name, d.dept_name\nFROM employees e\nFULL JOIN departments d\nON e.dept_id = d.dept_id;\n结果\nemp_id | emp_name | dept_name \n--------+----------+-----------\n      1 | Alice    | HR\n      2 | Bob      | IT\n      4 | David    | Sales\n      5 | Eve      | Sales\n      3 | Charlie  | \n        |          ",
+          "reason": "题名提到 PostgreSQL、JOIN"
+        },
+        {
+          "title": "密西根大学每个人的 PostgreSQL 笔记(一) - 知乎",
+          "publisher": "绝不原创的飞龙",
+          "url": "https://zhuanlan.zhihu.com/p/2023918608997171284?utm_medium=openapi_platform&utm_source=b38f6831b176",
+          "date": "2026-04-04",
+          "summary": "这段代码将从race表中选择比赛日期和获胜者，并从track表中选择赛道名称，条件是race.track_id与track.id相匹配。\n应用LEFT JOIN获取完整信息\nINNER JOIN只显示有匹配项的数据。如果我们想查看所有赛道的信息，即使某些赛道上还没有举办过比赛，这时就需要使用LEFT JOIN。\n github.com/OpenDocCN/cs...\nLEFT JOIN会返回左表（JOIN关键字前的表）的所有行，即使右表中没有匹配的行。如果右表没有匹配项，结果中对应的字段将为NULL。\n其语法公式为：\nSELECT 列名\nFROM 左表\nLEFT JOIN 右表 ON 左表.关联列 = 右表.关联列;\n例如，我们想列",
+          "reason": "题名提到 PostgreSQL"
+        },
+        {
+          "title": "PostgreSQL 联表查询 - 知乎",
+          "publisher": "陌亿",
+          "url": "https://zhuanlan.zhihu.com/p/2024098629388968131?utm_medium=openapi_platform&utm_source=b38f6831b176",
+          "date": "2026-04-05",
+          "summary": "-- 多个 AND 条件（推荐）\nSELECT *\nFROM orders o\nINNER JOIN customers c\n    ON o.customer_id = c.id\n    AND o.status = 'active';\n\n-- 多个 OR 条件（注意：可能导致性能问题）\nSELECT *\nFROM orders o\nINNER JOIN products p\n    ON p.category = '电子产品'\n    OR p.price > 1000;\n⚠️ 警告：连接条件中使用 OR 时可能引发性能问题。\n 原因分析：\n \n・AND 条件（如 ON o.customer_id = c.id AND o.st",
+          "reason": "题名提到 PostgreSQL"
+        },
+        {
+          "title": "PostgreSQL 16 实战入门:从安装到高级特性,Ubuntu 手把手教程 - 知乎",
+          "publisher": "皎隅",
+          "url": "https://zhuanlan.zhihu.com/p/2053889953868920130?utm_medium=openapi_platform&utm_source=b38f6831b176",
+          "date": "2026-06-27",
+          "summary": " name | 选课数 |        课程列表\n------+--------+------------------------\n 周杰 |      2 | 操作系统, 计算机网络\n 张伟 |      2 | 数据库原理, 操作系统\n 李娜 |      2 | 数据库原理, 计算机网络\n 王芳 |      2 | 操作系统, 数据结构\n 刘洋 |      1 | 数据库原理\n 孙丽 |      1 | 数据库原理\n 赵磊 |      1 | 数据结构\n 陈静 |      1 | 计算机网络\n(8 rows)\nRIGHT JOIN\nSELECT c.course_name, COUNT(e.student_id) ",
+          "reason": "题名提到 PostgreSQL"
+        }
+      ],
+      "query": "PostgreSQL LEFT JOIN 的保留行为 正确给出 JOIN 总共有 4 行及其来源",
+      "source": "zhihu",
+      "fetchedAt": "2026-12-02T16:55:16.594Z"
+    }
+  }
+}

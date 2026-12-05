@@ -1,0 +1,259 @@
+{
+  "input": {
+    "graph": {
+      "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+      "criterion": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "summary": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "position": {
+            "x": 1368,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "merge-conflict-causes",
+          "title": "合并冲突的成因",
+          "summary": "两分支从共同祖先分叉后，对同一文件的同一区域做了不同修改（或一方修改一方删除），Git 无法自动决定保留哪一版，于是停止合并并标记冲突。",
+          "reason": "能解释冲突原因是目标的第一个要求，也是后续处理的前提。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念理解为主，需要对照分叉历史理解三方合并逻辑。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并冲突的成因",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "conflict-markers",
+          "title": "冲突标记与冲突文件定位",
+          "summary": "冲突文件中会出现以 <<<<<<<、=======、>>>>>>> 包裹的两段内容，分别对应当前分支和合入分支；git status 会把这些文件列在 Unmerged paths 中。",
+          "reason": "只有先识别冲突标记与冲突文件，才能动手解决。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要在真实冲突中辨认标记，练习一两次即可熟悉。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "冲突标记与冲突文件定位",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "edit-resolve",
+          "title": "手工编辑解决冲突",
+          "summary": "删除冲突标记，按业务意图保留、合并或重写该段内容，使文件成为可用的最终版本。",
+          "reason": "这是解决冲突的核心操作，冲突不消除就无法完成合并。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要逐处判断取舍并编辑，文件多时耗时更长。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "手工编辑解决冲突",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "mark-resolved",
+          "title": "标记冲突已解决",
+          "summary": "编辑完成后用 git add 把对应文件加入暂存区，Git 据此认为该文件冲突已解决。",
+          "reason": "不把文件暂存，Git 不会认为冲突已消除，合并会一直停留在冲突状态。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "单条命令即可完成，但需理解 add 在此场景下的语义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "标记冲突已解决",
+          "depth": 0,
+          "position": {
+            "x": 684,
+            "y": 0
+          }
+        },
+        {
+          "id": "complete-merge",
+          "title": "提交完成合并",
+          "summary": "当所有冲突文件都已解决并暂存后，执行 git commit 生成合并提交，使合并真正落地。",
+          "reason": "缺少这一步合并就没有完成，目标中的验证也无从谈起。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "操作简单，主要是确认无遗留未解决文件。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "提交完成合并",
+          "depth": 0,
+          "position": {
+            "x": 912,
+            "y": 0
+          }
+        },
+        {
+          "id": "verify-merge",
+          "title": "验证合并结果",
+          "summary": "用 git log --oneline --graph 查看合并提交与分支结构，用 git status 确认工作区干净，并查看冲突文件内容确认最终版本符合预期。",
+          "reason": "目标明确要求验证合并结果，不看历史与内容就无法确认合并正确。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要运行数条查看命令并核对关键文件内容。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "验证合并结果",
+          "depth": 0,
+          "position": {
+            "x": 1140,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "merge-conflict-causes",
+          "target": "conflict-markers",
+          "relation": "required",
+          "reason": "不知道冲突是怎么产生的，就难以判断标记中两段内容各来自哪里。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "edit-resolve",
+          "relation": "required",
+          "reason": "定位不到冲突文件和标记，就无法下手编辑。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "mark-resolved",
+          "relation": "required",
+          "reason": "内容没改好就暂存，会把错误版本标记为已解决。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "complete-merge",
+          "relation": "required",
+          "reason": "有未标记解决的冲突时，Git 不允许提交合并。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "verify-merge",
+          "relation": "required",
+          "reason": "合并没提交就没有合并结果可供验证。"
+        },
+        {
+          "source": "merge-conflict-causes",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解释冲突原因是目标要求的一部分，缺了它只能机械操作。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会识别冲突标记就无法进入解决流程，目标无法达成。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解决冲突是目标的核心动作，缺失则目标不成立。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不标记解决，合并无法推进，目标卡住。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不完成合并提交，就没有可验证的合并结果。"
+        },
+        {
+          "source": "verify-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标明确包含验证合并结果，缺了它能力不完整。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "mark-resolved",
+          "excerpt": "我会提交、查看 git status 和切换分支。"
+        }
+      ]
+    },
+    "known": "我会提交、查看 git status 和切换分支。",
+    "nodeId": "verify-merge",
+    "probe": {
+      "prompt": "你在一个功能分支上执行 git merge 后，程序报告合并成功，但 git log --oneline --graph 显示合并提交只有一个父提交，而 git status 显示工作区干净。请判断这次合并是否真正完成，并说明你的依据以及下一步应核查什么。",
+      "criteria": [
+        "能区分不同检查手段各自针对的验证目标，而非笼统罗列命令",
+        "能依据检查结果指出可能存在的风险或异常，并说明对应的处理思路"
+      ],
+      "phase": "retest"
+    },
+    "answer": "不能只靠一个父提交或工作区干净断定合并失败。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"evidence\":[{\"check\":1,\"status\":\"incomplete\",\"passages\":[1],\"reason\":\"作答仅强调不能单凭单父提交或工作区干净断定成败，隐含需多手段核验，但未具体区分各检查手段分别针对什么验证目标，例如父提交/分支祖先关系核验合并拓扑、内容或测试核验合并效果、status 核验工作区状态，因此未满足本项要求。\"},{\"check\":2,\"status\":\"incomplete\",\"passages\":[1],\"reason\":\"作答提示了单父提交与工作区干净作为判据的局限，触及可能风险，但没有明确说明可能对应的异常情形（如快进合并未产生新提交、源分支已被包含、未真正合并等），也未给出对应的处理与下一步核查思路，缺少必要解释。\"}],\"barrier\":\"错误认知：把单父合并提交或工作区干净当作合并成功或失败的充分判据\",\"repair\":\"围绕同一合并场景补充说明：先用 git merge-base --is-ancestor <源分支> HEAD 等判断源分支是否已被当前分支包含，再区分快进合并（无新合并提交）与已包含源分支（no-op）两种正常情形；同时用 git log --merges --parents 核对合并提交父提交数、用内容 diff 或测试运行核对合并结果是否落地，并说明如果源分支既非祖先且无合并提交、工作区却干净，则需检查合并选项、实际执行的分支与是否有外部操作掩盖；最后按“拓扑核验—内容核验—状态核验”的顺序整理处理思路。\",\"searchTerms\":[\"git merge 快进合并 单父提交\",\"git merge-base --is-ancestor 判断分支是否已合并\",\"git log --merges --parents 合并提交父提交\",\"git status 干净 合并 异常 排查\"]}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "verdict": "uncertain",
+      "barrier": "表达障碍",
+      "feedback": "作答仅强调不能单凭单父提交或工作区干净断定成败，隐含需多手段核验，但未具体区分各检查手段分别针对什么验证目标，例如父提交/分支祖先关系核验合并拓扑、内容或测试核验合并效果、status 核验工作区状态，因此未满足本项要求。 作答提示了单父提交与工作区干净作为判据的局限，触及可能风险，但没有明确说明可能对应的异常情形（如快进合并未产生新提交、源分支已被包含、未真正合并等），也未给出对应的处理与下一步核查思路，缺少必要解释。",
+      "repair": "围绕同一合并场景补充说明：先用 git merge-base --is-ancestor <源分支> HEAD 等判断源分支是否已被当前分支包含，再区分快进合并（无新合并提交）与已包含源分支（no-op）两种正常情形；同时用 git log --merges --parents 核对合并提交父提交数、用内容 diff 或测试运行核对合并结果是否落地，并说明如果源分支既非祖先且无合并提交、工作区却干净，则需检查合并选项、实际执行的分支与是否有外部操作掩盖；最后按“拓扑核验—内容核验—状态核验”的顺序整理处理思路。",
+      "searchTerms": "能区分不同检查手段各自针对的验证目标，而非笼统罗列命令",
+      "evidence": [
+        {
+          "criterion": "能区分不同检查手段各自针对的验证目标，而非笼统罗列命令",
+          "met": false,
+          "quote": "不能只靠一个父提交或工作区干净断定合并失败。"
+        },
+        {
+          "criterion": "能依据检查结果指出可能存在的风险或异常，并说明对应的处理思路",
+          "met": false,
+          "quote": "不能只靠一个父提交或工作区干净断定合并失败。"
+        }
+      ]
+    }
+  }
+}

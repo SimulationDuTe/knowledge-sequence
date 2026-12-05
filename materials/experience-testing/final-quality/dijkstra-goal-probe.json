@@ -1,0 +1,239 @@
+{
+  "input": {
+    "graph": {
+      "title": "用 Dijkstra 求非负带权图最短路",
+      "criterion": "能说明普通 BFS 按边数分层、不按边权累计，因此在非负带权图上不能直接保证最短路径，并指出 Dijkstra 需要非负边权；能在给定非负带权图上手算一次距离松弛：从未确定点中选最小暂定距离，更新其邻居的暂定距离，并正确判定是否缩短；能说出 Dijkstra 的正确性依据：每次取出的最小暂定距离即为最终距离，选择顺序与松弛共同保证结果正确",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "用 Dijkstra 求非负带权图最短路",
+          "summary": "能说明普通 BFS 按边数分层、不按边权累计，因此在非负带权图上不能直接保证最短路径，并指出 Dijkstra 需要非负边权；能在给定非负带权图上手算一次距离松弛：从未确定点中选最小暂定距离，更新其邻居的暂定距离，并正确判定是否缩短；能说出 Dijkstra 的正确性依据：每次取出的最小暂定距离即为最终距离，选择顺序与松弛共同保证结果正确",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 Dijkstra 求非负带权图最短路",
+          "position": {
+            "x": 456,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "weighted-graph",
+          "title": "带权图与路径距离",
+          "summary": "图由点和带非负权值的边组成，一条路径的距离是沿途边权之和。",
+          "reason": "Dijkstra 处理的是边权和最小，而不是边数最少，需先明确距离的定义。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念直观，配一个小例子即可理解。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "带权图与路径距离",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "bfs-limitation",
+          "title": "普通 BFS 在带权图上的局限",
+          "summary": "BFS 按入队层次即边数扩展，默认每条边代价相同，因此得到的是最少边数路径，不能直接作为带权图的最短路径。",
+          "reason": "目标要求解释为何不能直接用普通 BFS，这是必要的对比前提。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "用户已会 BFS，只需补充其适用条件与失效场景。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "普通 BFS 在带权图上的局限",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "nonnegative-weights",
+          "title": "非负边权前提",
+          "summary": "Dijkstra 要求所有边权非负；一旦出现负权边，已确定的最短距离可能被后续路径推翻，算法不再成立。",
+          "reason": "这是算法正确性的必要条件，也是与 BFS 失效原因相衔接的关键约束。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念短小，举一个负权反例即可。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "非负边权前提",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "dijkstra-steps",
+          "title": "选定最小暂定距离并扩展",
+          "summary": "维护暂定距离集合，每轮从未确定的点中选取暂定距离最小的点将其确定，再对其邻居尝试松弛。",
+          "reason": "这是算法的主循环，手算松弛必须依托这一选取规则。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "规则简单，需一到两轮手算熟悉。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "选定最小暂定距离并扩展",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "relaxation",
+          "title": "距离松弛",
+          "summary": "比较经当前点到达邻居的候选距离与邻居现有暂定距离，若更小则更新。",
+          "reason": "目标是手算一次距离松弛，这是必须掌握的具体操作。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "单步操作简单，做几次数值计算即可。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "距离松弛",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 252
+          }
+        },
+        {
+          "id": "dijkstra-correctness",
+          "title": "最小暂定距离即最终距离",
+          "summary": "在非负边权下，当前暂定距离最小的未确定点不可能再被其他路径缩短，因此可安全确定；逐轮确定即得全部最短距离。",
+          "reason": "目标要求能解释算法为何有效，这是支撑结论的核心论证。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要结合非负性和松弛规则推理，属理解性内容。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "最小暂定距离即最终距离",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 378
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "weighted-graph",
+          "target": "bfs-limitation",
+          "relation": "required",
+          "reason": "不知道路径距离是边权之和，就无法说明 BFS 按边数扩展为何不适用。"
+        },
+        {
+          "source": "weighted-graph",
+          "target": "dijkstra-steps",
+          "relation": "required",
+          "reason": "算法操作的对象是带权边和暂定距离，缺少这一基础无法执行步骤。"
+        },
+        {
+          "source": "bfs-limitation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标明确要求解释为何不能直接用普通 BFS，缺少这一对比就无法通过检验。"
+        },
+        {
+          "source": "nonnegative-weights",
+          "target": "relaxation",
+          "relation": "required",
+          "reason": "松弛能安全更新依赖于边权非负，否则更新结论不成立。"
+        },
+        {
+          "source": "nonnegative-weights",
+          "target": "dijkstra-correctness",
+          "relation": "required",
+          "reason": "正确性论证直接建立在非负边权之上，缺少它无法说明原因。"
+        },
+        {
+          "source": "dijkstra-steps",
+          "target": "goal",
+          "relation": "required",
+          "reason": "手算距离松弛必须在选最小暂定距离的框架下进行，缺少步骤无法完成。"
+        },
+        {
+          "source": "relaxation",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标要求手算一次松弛，缺少松弛操作本身无法通过检验。"
+        },
+        {
+          "source": "dijkstra-correctness",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标要求解释算法有效的原因，缺少正确性依据无法通过检验。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "bfs-limitation",
+          "excerpt": "我会 BFS、队列、数组和基本循环。"
+        }
+      ]
+    },
+    "known": "我会 BFS、队列、数组和基本循环。",
+    "nodeId": "goal"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 429
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"prompt\":\"给定一个非负带权图，手算运行一次 Dijkstra 算法：写出每次从未确定点中选出的最小暂定距离节点及该节点距离，并对该节点的邻居逐一判断是否松弛成功。随后说明普通 BFS 为何不能直接用于此类图的最短路计算，以及 Dijkstra 结果的正确性依据。\",\"criteria\":[\"能说明 BFS 按边数分层扩展，不累计边权，因此在非负带权图上不保证得到最短路径\",\"能指出算法的适用前提是边权非负\",\"能按规则从尚未确定的节点中选出暂定距离最小者，正确给出其暂定距离\",\"能对选中节点的邻居依次做松弛判定，并正确判断每条边是否使暂定距离缩短\",\"能说明正确性依据：每次选出的最小暂定距离即为该点的最终距离，选择顺序与松弛共同保证结果正确\"]}"
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"prompt\":\"给定一个非负带权图及源点：说明普通 BFS 为何不能直接保证非负带权图上的最短路径；并从未确定点中选最小暂定距离，手算一次松弛，判断某个邻居的距离是否被缩短。\",\"criteria\":[\"能说明按边数分层与按边权累计的区别，并据此解释普通 BFS 在非负带权图上失效的原因\",\"能在非负边权条件下选出当前最小暂定距离的未确定点，并对其邻居完成一次距离松弛且正确判定是否缩短\",\"能说明正确性依据：每次取出的最小暂定距离即为最终距离，选择顺序与松弛共同保证结果正确\"]}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "prompt": "给定一个非负带权图及源点：说明普通 BFS 为何不能直接保证非负带权图上的最短路径；并从未确定点中选最小暂定距离，手算一次松弛，判断某个邻居的距离是否被缩短。",
+      "criteria": [
+        "能说明按边数分层与按边权累计的区别，并据此解释普通 BFS 在非负带权图上失效的原因",
+        "能在非负边权条件下选出当前最小暂定距离的未确定点，并对其邻居完成一次距离松弛且正确判定是否缩短",
+        "能说明正确性依据：每次取出的最小暂定距离即为最终距离，选择顺序与松弛共同保证结果正确"
+      ],
+      "phase": "diagnosis"
+    }
+  },
+  "initial": {
+    "status": 429,
+    "body": {
+      "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+    }
+  }
+}

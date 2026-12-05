@@ -1,0 +1,915 @@
+{
+  "key": "git",
+  "goal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+  "known": "我会提交、查看 git status 和切换分支。",
+  "attempts": [
+    {
+      "status": 200,
+      "ms": 7989,
+      "body": {
+        "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+        "criterion": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "goal",
+            "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+            "summary": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "解释并解决 Git 分支内容冲突并验证合并结果",
+            "position": {
+              "x": 1368,
+              "y": 0
+            },
+            "depth": 0
+          },
+          {
+            "id": "merge-conflict-causes",
+            "title": "合并冲突的成因",
+            "summary": "两分支从共同祖先分叉后，对同一文件的同一区域做了不同修改（或一方修改一方删除），Git 无法自动决定保留哪一版，于是停止合并并标记冲突。",
+            "reason": "能解释冲突原因是目标的第一个要求，也是后续处理的前提。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "概念理解为主，需要对照分叉历史理解三方合并逻辑。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "合并冲突的成因",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "conflict-markers",
+            "title": "冲突标记与冲突文件定位",
+            "summary": "冲突文件中会出现以 <<<<<<<、=======、>>>>>>> 包裹的两段内容，分别对应当前分支和合入分支；git status 会把这些文件列在 Unmerged paths 中。",
+            "reason": "只有先识别冲突标记与冲突文件，才能动手解决。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需要在真实冲突中辨认标记，练习一两次即可熟悉。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "冲突标记与冲突文件定位",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "edit-resolve",
+            "title": "手工编辑解决冲突",
+            "summary": "删除冲突标记，按业务意图保留、合并或重写该段内容，使文件成为可用的最终版本。",
+            "reason": "这是解决冲突的核心操作，冲突不消除就无法完成合并。",
+            "cost": [
+              10,
+              15
+            ],
+            "costReason": "需要逐处判断取舍并编辑，文件多时耗时更长。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "手工编辑解决冲突",
+            "depth": 0,
+            "position": {
+              "x": 456,
+              "y": 0
+            }
+          },
+          {
+            "id": "mark-resolved",
+            "title": "标记冲突已解决",
+            "summary": "编辑完成后用 git add 把对应文件加入暂存区，Git 据此认为该文件冲突已解决。",
+            "reason": "不把文件暂存，Git 不会认为冲突已消除，合并会一直停留在冲突状态。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "单条命令即可完成，但需理解 add 在此场景下的语义。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "标记冲突已解决",
+            "depth": 0,
+            "position": {
+              "x": 684,
+              "y": 0
+            }
+          },
+          {
+            "id": "complete-merge",
+            "title": "提交完成合并",
+            "summary": "当所有冲突文件都已解决并暂存后，执行 git commit 生成合并提交，使合并真正落地。",
+            "reason": "缺少这一步合并就没有完成，目标中的验证也无从谈起。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "操作简单，主要是确认无遗留未解决文件。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "提交完成合并",
+            "depth": 0,
+            "position": {
+              "x": 912,
+              "y": 0
+            }
+          },
+          {
+            "id": "verify-merge",
+            "title": "验证合并结果",
+            "summary": "用 git log --oneline --graph 查看合并提交与分支结构，用 git status 确认工作区干净，并查看冲突文件内容确认最终版本符合预期。",
+            "reason": "目标明确要求验证合并结果，不看历史与内容就无法确认合并正确。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "需要运行数条查看命令并核对关键文件内容。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "验证合并结果",
+            "depth": 0,
+            "position": {
+              "x": 1140,
+              "y": 0
+            }
+          }
+        ],
+        "edges": [
+          {
+            "source": "merge-conflict-causes",
+            "target": "conflict-markers",
+            "relation": "required",
+            "reason": "不知道冲突是怎么产生的，就难以判断标记中两段内容各来自哪里。"
+          },
+          {
+            "source": "conflict-markers",
+            "target": "edit-resolve",
+            "relation": "required",
+            "reason": "定位不到冲突文件和标记，就无法下手编辑。"
+          },
+          {
+            "source": "edit-resolve",
+            "target": "mark-resolved",
+            "relation": "required",
+            "reason": "内容没改好就暂存，会把错误版本标记为已解决。"
+          },
+          {
+            "source": "mark-resolved",
+            "target": "complete-merge",
+            "relation": "required",
+            "reason": "有未标记解决的冲突时，Git 不允许提交合并。"
+          },
+          {
+            "source": "complete-merge",
+            "target": "verify-merge",
+            "relation": "required",
+            "reason": "合并没提交就没有合并结果可供验证。"
+          },
+          {
+            "source": "merge-conflict-causes",
+            "target": "goal",
+            "relation": "required",
+            "reason": "解释冲突原因是目标要求的一部分，缺了它只能机械操作。"
+          },
+          {
+            "source": "conflict-markers",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不会识别冲突标记就无法进入解决流程，目标无法达成。"
+          },
+          {
+            "source": "edit-resolve",
+            "target": "goal",
+            "relation": "required",
+            "reason": "解决冲突是目标的核心动作，缺失则目标不成立。"
+          },
+          {
+            "source": "mark-resolved",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不标记解决，合并无法推进，目标卡住。"
+          },
+          {
+            "source": "complete-merge",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不完成合并提交，就没有可验证的合并结果。"
+          },
+          {
+            "source": "verify-merge",
+            "target": "goal",
+            "relation": "required",
+            "reason": "目标明确包含验证合并结果，缺了它能力不完整。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "mark-resolved",
+            "excerpt": "我会提交、查看 git status 和切换分支。"
+          }
+        ]
+      }
+    }
+  ],
+  "initial": {
+    "id": "06478f72-7633-4861-8323-380acfeb2c8e",
+    "goal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+    "known": "我会提交、查看 git status 和切换分支。",
+    "graph": {
+      "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+      "criterion": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "summary": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "position": {
+            "x": 1368,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "merge-conflict-causes",
+          "title": "合并冲突的成因",
+          "summary": "两分支从共同祖先分叉后，对同一文件的同一区域做了不同修改（或一方修改一方删除），Git 无法自动决定保留哪一版，于是停止合并并标记冲突。",
+          "reason": "能解释冲突原因是目标的第一个要求，也是后续处理的前提。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念理解为主，需要对照分叉历史理解三方合并逻辑。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并冲突的成因",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "conflict-markers",
+          "title": "冲突标记与冲突文件定位",
+          "summary": "冲突文件中会出现以 <<<<<<<、=======、>>>>>>> 包裹的两段内容，分别对应当前分支和合入分支；git status 会把这些文件列在 Unmerged paths 中。",
+          "reason": "只有先识别冲突标记与冲突文件，才能动手解决。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要在真实冲突中辨认标记，练习一两次即可熟悉。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "冲突标记与冲突文件定位",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "edit-resolve",
+          "title": "手工编辑解决冲突",
+          "summary": "删除冲突标记，按业务意图保留、合并或重写该段内容，使文件成为可用的最终版本。",
+          "reason": "这是解决冲突的核心操作，冲突不消除就无法完成合并。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要逐处判断取舍并编辑，文件多时耗时更长。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "手工编辑解决冲突",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "mark-resolved",
+          "title": "标记冲突已解决",
+          "summary": "编辑完成后用 git add 把对应文件加入暂存区，Git 据此认为该文件冲突已解决。",
+          "reason": "不把文件暂存，Git 不会认为冲突已消除，合并会一直停留在冲突状态。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "单条命令即可完成，但需理解 add 在此场景下的语义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "标记冲突已解决",
+          "depth": 0,
+          "position": {
+            "x": 684,
+            "y": 0
+          }
+        },
+        {
+          "id": "complete-merge",
+          "title": "提交完成合并",
+          "summary": "当所有冲突文件都已解决并暂存后，执行 git commit 生成合并提交，使合并真正落地。",
+          "reason": "缺少这一步合并就没有完成，目标中的验证也无从谈起。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "操作简单，主要是确认无遗留未解决文件。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "提交完成合并",
+          "depth": 0,
+          "position": {
+            "x": 912,
+            "y": 0
+          }
+        },
+        {
+          "id": "verify-merge",
+          "title": "验证合并结果",
+          "summary": "用 git log --oneline --graph 查看合并提交与分支结构，用 git status 确认工作区干净，并查看冲突文件内容确认最终版本符合预期。",
+          "reason": "目标明确要求验证合并结果，不看历史与内容就无法确认合并正确。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要运行数条查看命令并核对关键文件内容。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "验证合并结果",
+          "depth": 0,
+          "position": {
+            "x": 1140,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "merge-conflict-causes",
+          "target": "conflict-markers",
+          "relation": "required",
+          "reason": "不知道冲突是怎么产生的，就难以判断标记中两段内容各来自哪里。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "edit-resolve",
+          "relation": "required",
+          "reason": "定位不到冲突文件和标记，就无法下手编辑。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "mark-resolved",
+          "relation": "required",
+          "reason": "内容没改好就暂存，会把错误版本标记为已解决。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "complete-merge",
+          "relation": "required",
+          "reason": "有未标记解决的冲突时，Git 不允许提交合并。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "verify-merge",
+          "relation": "required",
+          "reason": "合并没提交就没有合并结果可供验证。"
+        },
+        {
+          "source": "merge-conflict-causes",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解释冲突原因是目标要求的一部分，缺了它只能机械操作。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会识别冲突标记就无法进入解决流程，目标无法达成。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解决冲突是目标的核心动作，缺失则目标不成立。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不标记解决，合并无法推进，目标卡住。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不完成合并提交，就没有可验证的合并结果。"
+        },
+        {
+          "source": "verify-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标明确包含验证合并结果，缺了它能力不完整。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "mark-resolved",
+          "excerpt": "我会提交、查看 git status 和切换分支。"
+        }
+      ]
+    },
+    "declared": [],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+          "originalKnown": "我会提交、查看 git status 和切换分支。",
+          "candidates": [
+            {
+              "nodeId": "mark-resolved",
+              "excerpt": "我会提交、查看 git status 和切换分支。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "merge-conflict-causes",
+                "title": "合并冲突的成因"
+              },
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              35,
+              65
+            ],
+            "nextId": "merge-conflict-causes",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "merge-conflict-causes",
+                "title": "合并冲突的成因"
+              },
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              35,
+              65
+            ],
+            "nextId": "merge-conflict-causes",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:09.822Z"
+      }
+    ]
+  },
+  "adjusted": {
+    "id": "06478f72-7633-4861-8323-380acfeb2c8e",
+    "goal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+    "known": "我会提交、查看 git status 和切换分支。",
+    "graph": {
+      "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+      "criterion": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "summary": "能在合并两分支产生内容冲突时指出冲突成因与冲突文件，手工编辑解决并标记冲突已解决，完成合并，并通过查看提交历史与文件内容确认合并结果正确。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "解释并解决 Git 分支内容冲突并验证合并结果",
+          "position": {
+            "x": 1368,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "merge-conflict-causes",
+          "title": "合并冲突的成因",
+          "summary": "两分支从共同祖先分叉后，对同一文件的同一区域做了不同修改（或一方修改一方删除），Git 无法自动决定保留哪一版，于是停止合并并标记冲突。",
+          "reason": "能解释冲突原因是目标的第一个要求，也是后续处理的前提。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念理解为主，需要对照分叉历史理解三方合并逻辑。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "合并冲突的成因",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "conflict-markers",
+          "title": "冲突标记与冲突文件定位",
+          "summary": "冲突文件中会出现以 <<<<<<<、=======、>>>>>>> 包裹的两段内容，分别对应当前分支和合入分支；git status 会把这些文件列在 Unmerged paths 中。",
+          "reason": "只有先识别冲突标记与冲突文件，才能动手解决。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要在真实冲突中辨认标记，练习一两次即可熟悉。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "冲突标记与冲突文件定位",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "edit-resolve",
+          "title": "手工编辑解决冲突",
+          "summary": "删除冲突标记，按业务意图保留、合并或重写该段内容，使文件成为可用的最终版本。",
+          "reason": "这是解决冲突的核心操作，冲突不消除就无法完成合并。",
+          "cost": [
+            10,
+            15
+          ],
+          "costReason": "需要逐处判断取舍并编辑，文件多时耗时更长。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "手工编辑解决冲突",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "mark-resolved",
+          "title": "标记冲突已解决",
+          "summary": "编辑完成后用 git add 把对应文件加入暂存区，Git 据此认为该文件冲突已解决。",
+          "reason": "不把文件暂存，Git 不会认为冲突已消除，合并会一直停留在冲突状态。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "单条命令即可完成，但需理解 add 在此场景下的语义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "标记冲突已解决",
+          "depth": 0,
+          "position": {
+            "x": 684,
+            "y": 0
+          }
+        },
+        {
+          "id": "complete-merge",
+          "title": "提交完成合并",
+          "summary": "当所有冲突文件都已解决并暂存后，执行 git commit 生成合并提交，使合并真正落地。",
+          "reason": "缺少这一步合并就没有完成，目标中的验证也无从谈起。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "操作简单，主要是确认无遗留未解决文件。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "提交完成合并",
+          "depth": 0,
+          "position": {
+            "x": 912,
+            "y": 0
+          }
+        },
+        {
+          "id": "verify-merge",
+          "title": "验证合并结果",
+          "summary": "用 git log --oneline --graph 查看合并提交与分支结构，用 git status 确认工作区干净，并查看冲突文件内容确认最终版本符合预期。",
+          "reason": "目标明确要求验证合并结果，不看历史与内容就无法确认合并正确。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要运行数条查看命令并核对关键文件内容。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "验证合并结果",
+          "depth": 0,
+          "position": {
+            "x": 1140,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "merge-conflict-causes",
+          "target": "conflict-markers",
+          "relation": "required",
+          "reason": "不知道冲突是怎么产生的，就难以判断标记中两段内容各来自哪里。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "edit-resolve",
+          "relation": "required",
+          "reason": "定位不到冲突文件和标记，就无法下手编辑。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "mark-resolved",
+          "relation": "required",
+          "reason": "内容没改好就暂存，会把错误版本标记为已解决。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "complete-merge",
+          "relation": "required",
+          "reason": "有未标记解决的冲突时，Git 不允许提交合并。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "verify-merge",
+          "relation": "required",
+          "reason": "合并没提交就没有合并结果可供验证。"
+        },
+        {
+          "source": "merge-conflict-causes",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解释冲突原因是目标要求的一部分，缺了它只能机械操作。"
+        },
+        {
+          "source": "conflict-markers",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会识别冲突标记就无法进入解决流程，目标无法达成。"
+        },
+        {
+          "source": "edit-resolve",
+          "target": "goal",
+          "relation": "required",
+          "reason": "解决冲突是目标的核心动作，缺失则目标不成立。"
+        },
+        {
+          "source": "mark-resolved",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不标记解决，合并无法推进，目标卡住。"
+        },
+        {
+          "source": "complete-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不完成合并提交，就没有可验证的合并结果。"
+        },
+        {
+          "source": "verify-merge",
+          "target": "goal",
+          "relation": "required",
+          "reason": "目标明确包含验证合并结果，缺了它能力不完整。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "mark-resolved",
+          "excerpt": "我会提交、查看 git status 和切换分支。"
+        }
+      ]
+    },
+    "declared": [
+      "merge-conflict-causes"
+    ],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "在 Git 合并两个分支遇到内容冲突时，能解释冲突原因，解决冲突并验证合并结果。",
+          "originalKnown": "我会提交、查看 git status 和切换分支。",
+          "candidates": [
+            {
+              "nodeId": "mark-resolved",
+              "excerpt": "我会提交、查看 git status 和切换分支。"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "merge-conflict-causes",
+                "title": "合并冲突的成因"
+              },
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              35,
+              65
+            ],
+            "nextId": "merge-conflict-causes",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "merge-conflict-causes",
+                "title": "合并冲突的成因"
+              },
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              35,
+              65
+            ],
+            "nextId": "merge-conflict-causes",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:09.822Z"
+      },
+      {
+        "action": "调整已有知识",
+        "detail": {
+          "id": "merge-conflict-causes",
+          "before": {
+            "nodes": [
+              {
+                "id": "merge-conflict-causes",
+                "title": "合并冲突的成因"
+              },
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              35,
+              65
+            ],
+            "nextId": "merge-conflict-causes",
+            "choices": []
+          },
+          "after": {
+            "nodes": [
+              {
+                "id": "conflict-markers",
+                "title": "冲突标记与冲突文件定位"
+              },
+              {
+                "id": "edit-resolve",
+                "title": "手工编辑解决冲突"
+              },
+              {
+                "id": "mark-resolved",
+                "title": "标记冲突已解决"
+              },
+              {
+                "id": "complete-merge",
+                "title": "提交完成合并"
+              },
+              {
+                "id": "verify-merge",
+                "title": "验证合并结果"
+              }
+            ],
+            "cost": [
+              30,
+              55
+            ],
+            "nextId": "conflict-markers",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:10.344Z"
+      }
+    ]
+  },
+  "errors": []
+}

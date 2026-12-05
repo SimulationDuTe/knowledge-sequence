@@ -1,0 +1,295 @@
+{
+  "input": {
+    "goal": "理解 HTTP 的 Cache-Control max-age 与 ETag，能区分直接复用缓存和用 If-None-Match 再验证后返回 304。",
+    "known": "我理解 HTTP 请求、响应与头字段。"
+  },
+  "upstream": [
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"title\":\"理解 HTTP Cache-Control max-age 与 ETag 再验证\",\"checks\":[{\"text\":\"能分别计算或描述缓存的 freshness lifetime 与 current age，并据 current age < freshness lifetime 判断响应是否新鲜\",\"nodes\":[\"freshness-lifetime\",\"current-age\",\"freshness-check\"]},{\"text\":\"能说明缓存过期后通常需要验证，并能区分 no-cache 与 must-revalidate 的约束范围\",\"nodes\":[\"stale-validation\",\"cache-directives\"]},{\"text\":\"能描述携带 If-None-Match 发起条件请求，并在资源未变时得到 304、复用已存响应体与更新元数据的过程\",\"nodes\":[\"etag-validator\",\"conditional-request\",\"304-reuse\"]},{\"text\":\"能区分直接复用新鲜缓存与先验证再复用两种路径，并说明各自成立的条件\",\"nodes\":[\"freshness-check\",\"stale-validation\",\"304-reuse\"]}],\"goalId\":\"goal\",\"nodes\":[{\"id\":\"goal\",\"title\":\"掌握 max-age 与 ETag 再验证\",\"summary\":\"理解 Cache-Control max-age 决定新鲜寿命、Age/驻留时间构成当前年龄，以及 ETag 配合 If-None-Match 在资源未变时返回 304 并复用响应体。\",\"reason\":\"这是本次学习要达成的直接目标。\",\"cost\":[5,10],\"costReason\":\"需要整合新鲜度判断与条件请求两条概念链，属于目标节点本身。\"},{\"id\":\"freshness-lifetime\",\"title\":\"新鲜寿命\",\"summary\":\"按 RFC 9111，适用的 max-age 给出响应可被视为新鲜的时间长度，是判断新鲜与否的一个数值。\",\"reason\":\"没有它就不知道拿什么与当前年龄比较，无法判断能否直接复用缓存。\",\"cost\":[5,10],\"costReason\":\"理解 max-age 的含义与适用范围，做一次小练习即可。\"},{\"id\":\"current-age\",\"title\":\"当前年龄\",\"summary\":\"当前年龄是响应已存在时间的估计值，计入在缓存中的停留时间，也可能包含 Age 头反映的上游已有年龄；从客户端接收时并不归零。\",\"reason\":\"只有当前年龄小于新鲜寿命才算新鲜，缺少它就无法正确判断新鲜度。\",\"cost\":[5,10],\"costReason\":\"需理解年龄的计算来源，初次接触需要练习。\"},{\"id\":\"freshness-check\",\"title\":\"新鲜度判断\",\"summary\":\"比较 current age 与 freshness lifetime：当前年龄小于新鲜寿命时响应新鲜，可直接复用；否则视为过期。\",\"reason\":\"这是区分直接复用缓存与需再验证的分界，是目标所要求判断能力。\",\"cost\":[5,10],\"costReason\":\"把两个数值概念组合成判断规则，练习量小。\"},{\"id\":\"stale-validation\",\"title\":\"过期与验证要求\",\"summary\":\"缓存过期后通常需要验证；在有明确许可且无禁止条件时才可复用陈旧副本。no-cache 要求先成功验证；must-revalidate 禁止未经验证复用陈旧副本。\",\"reason\":\"缺少它就无法说明为什么需要 If-None-Match 再验证，也无法区分两种指令的约束范围。\",\"cost\":[5,10],\"costReason\":\"需区分过期默认行为与指令级例外，属于要点较多的概念。\"},{\"id\":\"cache-directives\",\"title\":\"no-cache 与 must-revalidate\",\"summary\":\"no-cache 要求使用前先成功验证；must-revalidate 只在响应陈旧时禁止未经验证复用，不是对所有复用一律禁止。\",\"reason\":\"这两个指令限定了再验证何时成为必要条件，缺少会误判缓存复用路径。\",\"cost\":[5,10],\"costReason\":\"两个指令语义相近易混，需要对照练习。\"},{\"id\":\"etag-validator\",\"title\":\"ETag 验证器\",\"summary\":\"ETag 是服务器给出的资源版本标识，缓存可在后续请求中用它判断资源是否发生变化。\",\"reason\":\"没有验证器就无法发起有意义的条件请求，也就得不到 304。\",\"cost\":[5,10],\"costReason\":\"理解 ETag 作为版本标识的作用，概念简单。\"},{\"id\":\"conditional-request\",\"title\":\"If-None-Match 条件请求\",\"summary\":\"缓存携带 If-None-Match 发送已存的 ETag；服务器比较后，资源未变则返回 304 Not Modified。\",\"reason\":\"这是再验证的具体机制，缺少它就无法实现目标的再验证路径。\",\"cost\":[5,10],\"costReason\":\"需理解请求头与服务器比较逻辑，做一次小练习即可。\"},{\"id\":\"304-reuse\",\"title\":\"304 后复用响应体\",\"summary\":\"收到 304 时，缓存用更新后的元数据复用已存的响应体，而不重新传输实体内容。\",\"reason\":\"这是再验证后的最终结果，缺少它就无法说明 304 的意义与复用方式。\",\"cost\":[5,10],\"costReason\":\"理解 304 不携带响应体而复用旧副本，练习量小。\"}],\"edges\":[{\"source\":\"freshness-lifetime\",\"target\":\"freshness-check\",\"relation\":\"required\",\"reason\":\"没有新鲜寿命就无法与当前年龄比较，新鲜度判断无法成立。\"},{\"source\":\"current-age\",\"target\":\"freshness-check\",\"relation\":\"required\",\"reason\":\"没有当前年龄就无法执行比较，无法判断能否直接复用。\"},{\"source\":\"freshness-lifetime\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不理解 max-age 给出的新鲜寿命，就无法回答目标中的新鲜度问题。\"},{\"source\":\"freshness-check\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不能判断新鲜与否，就无法区分直接复用与再验证两条路径。\"},{\"source\":\"current-age\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"目标要求按当前年龄与新鲜寿命判断，缺少年龄概念会直接卡住。\"},{\"source\":\"cache-directives\",\"target\":\"stale-validation\",\"relation\":\"required\",\"reason\":\"不区分 no-cache 与 must-revalidate，就无法准确说明过期后何时必须验证。\"},{\"source\":\"stale-validation\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不知道过期通常需验证，就无法解释为何要发起再验证。\"},{\"source\":\"etag-validator\",\"target\":\"conditional-request\",\"relation\":\"required\",\"reason\":\"没有 ETag 作为比较依据，If-None-Match 条件请求无法构造。\"},{\"source\":\"conditional-request\",\"target\":\"304-reuse\",\"relation\":\"required\",\"reason\":\"不发起条件请求就得不到 304，后续复用无从发生。\"},{\"source\":\"conditional-request\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"目标明确要求用 If-None-Match 再验证，缺少该机制无法达成。\"},{\"source\":\"304-reuse\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不理解 304 后更新元数据并复用响应体，就无法完成目标的后半部分。\"}],\"knownMatches\":[{\"nodeId\":\"conditional-request\",\"excerpt\":\"我理解 HTTP 请求、响应与头字段。\"}]}"
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 429
+    },
+    {
+      "host": "developer.zhihu.com",
+      "model": "zhida-fast-1p5",
+      "status": 200,
+      "output": "{\"title\":\"理解 HTTP 缓存新鲜度与再验证\",\"checks\":[{\"text\":\"给定适用 max-age 和 Age，计算当前年龄，并判断该缓存条目是否新鲜\",\"nodes\":[\"freshness-lifetime\",\"current-age\",\"freshness-check\"]},{\"text\":\"说明过期条目在有明确许可且无禁止条件时才能复用陈旧副本，no-cache 与 must-revalidate 的约束不同\",\"nodes\":[\"stale-reuse\",\"revalidation-directives\"]},{\"text\":\"发出带 If-None-Match 的条件请求，说明资源未变时返回 304 并复用已有响应体与更新后的元数据\",\"nodes\":[\"etag-validator\",\"conditional-request\",\"not-modified-response\"]}],\"goalId\":\"goal\",\"nodes\":[{\"id\":\"goal\",\"title\":\"区分直接复用缓存与 If-None-Match 再验证\",\"summary\":\"能判断何时直接用新鲜缓存、何时需要再验证后用 304 复用已有响应体。\",\"reason\":\"这是本次学习要达成的目标能力。\",\"cost\":[5,10],\"costReason\":\"综合运用各前置概念做判断与小练习。\"},{\"id\":\"freshness-lifetime\",\"title\":\"新鲜寿命 max-age\",\"summary\":\"适用响应的 max-age 给出条目从生成起的新鲜寿命，是一个时长而非当前年龄。\",\"reason\":\"没有新鲜寿命就无法判断条目是否新鲜。\",\"cost\":[5,10],\"costReason\":\"理解指令语义并做简单换算练习。\"},{\"id\":\"current-age\",\"title\":\"当前年龄\",\"summary\":\"当前年龄独立于新鲜寿命，计入缓存停留时间，并可能包含 Age 反映的已有年龄，不从客户端接收时归零。\",\"reason\":\"只有把当前年龄与新鲜寿命比较才能得出新鲜性结论。\",\"cost\":[5,10],\"costReason\":\"需要理解年龄计算的口径并做一次计算练习。\"},{\"id\":\"freshness-check\",\"title\":\"新鲜性判定\",\"summary\":\"当前年龄小于新鲜寿命时条目新鲜，可直接复用；否则视为陈旧。\",\"reason\":\"这是区分直接复用与再验证的关键判断。\",\"cost\":[5,10],\"costReason\":\"规则简单，配几道判断练习即可掌握。\"},{\"id\":\"stale-reuse\",\"title\":\"陈旧副本复用条件\",\"summary\":\"过期通常需要验证，只有在有明确许可且无禁止条件时才能复用陈旧副本。\",\"reason\":\"决定过期后能否跳过验证直接使用，是区分两条路线的必要知识。\",\"cost\":[5,10],\"costReason\":\"需要记住许可与禁止两类条件。\"},{\"id\":\"revalidation-directives\",\"title\":\"no-cache 与 must-revalidate\",\"summary\":\"no-cache 要求先成功验证；must-revalidate 只禁止未经验证复用陈旧副本。\",\"reason\":\"避免把两者混为一谈而误判能否复用。\",\"cost\":[5,10],\"costReason\":\"两个指令语义相近，需对比练习。\"},{\"id\":\"etag-validator\",\"title\":\"ETag 校验器\",\"summary\":\"ETag 标识资源版本，用于条件请求中判断资源是否变化。\",\"reason\":\"没有校验器就无法发起有效的再验证。\",\"cost\":[5,10],\"costReason\":\"理解校验器概念并识别响应中的 ETag。\"},{\"id\":\"conditional-request\",\"title\":\"If-None-Match 条件请求\",\"summary\":\"在请求头中携带 If-None-Match 及已知 ETag，向服务器询问资源是否已变化。\",\"reason\":\"这是再验证路线中必须会构造的请求。\",\"cost\":[5,10],\"costReason\":\"需要掌握头字段写法并做一次请求练习。\"},{\"id\":\"not-modified-response\",\"title\":\"304 与响应体复用\",\"summary\":\"资源未变时返回 304，缓存用更新后的元数据复用已有响应体，不重新传输正文。\",\"reason\":\"这是再验证路线的最终结果，也是与直接复用的区别所在。\",\"cost\":[5,10],\"costReason\":\"理解 304 无正文及复用已有响应体的含义。\"}],\"edges\":[{\"source\":\"freshness-lifetime\",\"target\":\"freshness-check\",\"relation\":\"required\",\"reason\":\"缺少新鲜寿命就无法与当前年龄比较。\"},{\"source\":\"current-age\",\"target\":\"freshness-check\",\"relation\":\"required\",\"reason\":\"缺少当前年龄就无法得出是否新鲜的结论。\"},{\"source\":\"freshness-check\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"无法判定新鲜性就无法区分直接复用与再验证。\"},{\"source\":\"revalidation-directives\",\"target\":\"stale-reuse\",\"relation\":\"required\",\"reason\":\"不理解 no-cache 与 must-revalidate 就无法正确判断过期后能否复用。\"},{\"source\":\"stale-reuse\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"无法判断过期副本能否直接复用，就无法区分两条路线。\"},{\"source\":\"etag-validator\",\"target\":\"conditional-request\",\"relation\":\"required\",\"reason\":\"没有 ETag 就无法构造有效的 If-None-Match 请求。\"},{\"source\":\"conditional-request\",\"target\":\"not-modified-response\",\"relation\":\"required\",\"reason\":\"不发条件请求就不会得到资源未变的 304 结果。\"},{\"source\":\"not-modified-response\",\"target\":\"goal\",\"relation\":\"required\",\"reason\":\"不理解 304 后复用已有响应体，就无法说明再验证路线的产出。\"}],\"knownMatches\":[{\"nodeId\":\"current-age\",\"excerpt\":\"我理解 HTTP 请求、响应与头字段。\"}]}"
+    }
+  ],
+  "api": {
+    "status": 200,
+    "body": {
+      "title": "理解 HTTP 缓存新鲜度与再验证",
+      "criterion": "给定适用 max-age 和 Age，计算当前年龄，并判断该缓存条目是否新鲜。说明过期条目在有明确许可且无禁止条件时才能复用陈旧副本，no-cache 与 must-revalidate 的约束不同。发出带 If-None-Match 的条件请求，说明资源未变时返回 304 并复用已有响应体与更新后的元数据",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "goal",
+          "title": "理解 HTTP 缓存新鲜度与再验证",
+          "summary": "给定适用 max-age 和 Age，计算当前年龄，并判断该缓存条目是否新鲜。说明过期条目在有明确许可且无禁止条件时才能复用陈旧副本，no-cache 与 must-revalidate 的约束不同。发出带 If-None-Match 的条件请求，说明资源未变时返回 304 并复用已有响应体与更新后的元数据",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "理解 HTTP 缓存新鲜度与再验证",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        },
+        {
+          "id": "freshness-lifetime",
+          "title": "新鲜寿命 max-age",
+          "summary": "适用响应的 max-age 给出条目从生成起的新鲜寿命，是一个时长而非当前年龄。",
+          "reason": "没有新鲜寿命就无法判断条目是否新鲜。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "理解指令语义并做简单换算练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "新鲜寿命 max-age",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "current-age",
+          "title": "当前年龄",
+          "summary": "当前年龄独立于新鲜寿命，计入缓存停留时间，并可能包含 Age 反映的已有年龄，不从客户端接收时归零。",
+          "reason": "只有把当前年龄与新鲜寿命比较才能得出新鲜性结论。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要理解年龄计算的口径并做一次计算练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "当前年龄",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "freshness-check",
+          "title": "新鲜性判定",
+          "summary": "当前年龄小于新鲜寿命时条目新鲜，可直接复用；否则视为陈旧。",
+          "reason": "这是区分直接复用与再验证的关键判断。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "规则简单，配几道判断练习即可掌握。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "新鲜性判定",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "stale-reuse",
+          "title": "陈旧副本复用条件",
+          "summary": "过期通常需要验证，只有在有明确许可且无禁止条件时才能复用陈旧副本。",
+          "reason": "决定过期后能否跳过验证直接使用，是区分两条路线的必要知识。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要记住许可与禁止两类条件。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "陈旧副本复用条件",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "revalidation-directives",
+          "title": "no-cache 与 must-revalidate",
+          "summary": "no-cache 要求先成功验证；must-revalidate 只禁止未经验证复用陈旧副本。",
+          "reason": "避免把两者混为一谈而误判能否复用。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "两个指令语义相近，需对比练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "no-cache 与 must-revalidate",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "etag-validator",
+          "title": "ETag 校验器",
+          "summary": "ETag 标识资源版本，用于条件请求中判断资源是否变化。",
+          "reason": "没有校验器就无法发起有效的再验证。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "理解校验器概念并识别响应中的 ETag。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "ETag 校验器",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "conditional-request",
+          "title": "If-None-Match 条件请求",
+          "summary": "在请求头中携带 If-None-Match 及已知 ETag，向服务器询问资源是否已变化。",
+          "reason": "这是再验证路线中必须会构造的请求。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "需要掌握头字段写法并做一次请求练习。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "If-None-Match 条件请求",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 252
+          }
+        },
+        {
+          "id": "not-modified-response",
+          "title": "304 与响应体复用",
+          "summary": "资源未变时返回 304，缓存用更新后的元数据复用已有响应体，不重新传输正文。",
+          "reason": "这是再验证路线的最终结果，也是与直接复用的区别所在。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "理解 304 无正文及复用已有响应体的含义。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "304 与响应体复用",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        }
+      ],
+      "edges": [
+        {
+          "source": "freshness-lifetime",
+          "target": "freshness-check",
+          "relation": "required",
+          "reason": "缺少新鲜寿命就无法与当前年龄比较。"
+        },
+        {
+          "source": "current-age",
+          "target": "freshness-check",
+          "relation": "required",
+          "reason": "缺少当前年龄就无法得出是否新鲜的结论。"
+        },
+        {
+          "source": "freshness-check",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法判定新鲜性就无法区分直接复用与再验证。"
+        },
+        {
+          "source": "revalidation-directives",
+          "target": "stale-reuse",
+          "relation": "required",
+          "reason": "不理解 no-cache 与 must-revalidate 就无法正确判断过期后能否复用。"
+        },
+        {
+          "source": "stale-reuse",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法判断过期副本能否直接复用，就无法区分两条路线。"
+        },
+        {
+          "source": "etag-validator",
+          "target": "conditional-request",
+          "relation": "required",
+          "reason": "没有 ETag 就无法构造有效的 If-None-Match 请求。"
+        },
+        {
+          "source": "conditional-request",
+          "target": "not-modified-response",
+          "relation": "required",
+          "reason": "不发条件请求就不会得到资源未变的 304 结果。"
+        },
+        {
+          "source": "not-modified-response",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不理解 304 后复用已有响应体，就无法说明再验证路线的产出。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "current-age",
+          "excerpt": "我理解 HTTP 请求、响应与头字段。"
+        }
+      ]
+    }
+  },
+  "initial": {
+    "status": 429,
+    "body": {
+      "message": "模型调用暂时达到频率或额度限制。请稍后重试。"
+    }
+  },
+  "route": {
+    "ids": [
+      "freshness-lifetime",
+      "current-age",
+      "freshness-check",
+      "revalidation-directives",
+      "stale-reuse",
+      "etag-validator",
+      "conditional-request",
+      "not-modified-response"
+    ],
+    "titles": [
+      "新鲜寿命 max-age",
+      "当前年龄",
+      "新鲜性判定",
+      "no-cache 与 must-revalidate",
+      "陈旧副本复用条件",
+      "ETag 校验器",
+      "If-None-Match 条件请求",
+      "304 与响应体复用"
+    ],
+    "cost": [
+      40,
+      80
+    ],
+    "choices": []
+  }
+}

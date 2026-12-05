@@ -1,0 +1,53 @@
+{
+  "engine": "SQLite 本地反例，PostgreSQL 语义另核对官方文档",
+  "cases": [
+    {
+      "sql": "SELECT m.id AS member, c.id AS matchedRightId FROM members m LEFT JOIN checkins c ON c.member_id = m.link WHERE c.member_id IS NULL ORDER BY m.id",
+      "rows": [
+        {
+          "member": 1,
+          "matchedRightId": null
+        },
+        {
+          "member": 3,
+          "matchedRightId": null
+        }
+      ]
+    },
+    {
+      "sql": "SELECT m.id AS member, c.id AS matchedRightId FROM members m LEFT JOIN checkins c ON c.member_id = m.link WHERE c.id IS NULL ORDER BY m.id",
+      "rows": [
+        {
+          "member": 1,
+          "matchedRightId": null
+        },
+        {
+          "member": 3,
+          "matchedRightId": null
+        }
+      ]
+    },
+    {
+      "sql": "SELECT m.id AS member, c.id AS matchedRightId FROM members m LEFT JOIN checkins c ON c.member_id IS NOT DISTINCT FROM m.link WHERE c.member_id IS NULL ORDER BY m.id",
+      "rows": [
+        {
+          "member": 1,
+          "matchedRightId": 10
+        },
+        {
+          "member": 3,
+          "matchedRightId": null
+        }
+      ]
+    },
+    {
+      "sql": "SELECT m.id AS member, c.id AS matchedRightId FROM members m LEFT JOIN checkins c ON c.member_id IS NOT DISTINCT FROM m.link WHERE c.id IS NULL ORDER BY m.id",
+      "rows": [
+        {
+          "member": 3,
+          "matchedRightId": null
+        }
+      ]
+    }
+  ]
+}

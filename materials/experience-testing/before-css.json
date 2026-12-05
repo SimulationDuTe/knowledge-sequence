@@ -1,0 +1,912 @@
+{
+  "key": "css",
+  "goal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+  "known": "我会 CSS 选择器、盒模型和基础媒体查询。",
+  "attempts": [
+    {
+      "status": 200,
+      "ms": 10260,
+      "body": {
+        "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+        "criterion": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+        "goalId": "goal",
+        "nodes": [
+          {
+            "id": "grid-container",
+            "title": "Grid 容器与轨道",
+            "summary": "用 display:grid 建立网格容器，通过 grid-template-columns 定义列轨道；理解容器与项目、显式轨道的基本关系。",
+            "reason": "卡片列表的列结构由容器上的轨道定义决定，是后续所有响应式写法的载体。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "概念少且直观，但需要动手写一个最小示例确认轨道生效。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "Grid 容器与轨道",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "auto-fit-minmax",
+            "title": "repeat(auto-fit, minmax(...)) 的自动列数",
+            "summary": "repeat 配合 auto-fit 让浏览器按容器可用宽度自动决定列数，minmax 给出每列的最小与最大宽度；卡片因此在不写媒体查询的情况下自动换列。",
+            "reason": "这是实现响应式卡片列表的核心写法，直接决定列数随容器宽度变化。",
+            "cost": [
+              15,
+              25
+            ],
+            "costReason": "需要理解 auto-fit 与 minmax 的组合语义，并通过改变容器宽度观察列数变化来验证。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "repeat(auto-fit, minmax(...)) 的自动列数",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 0
+            }
+          },
+          {
+            "id": "minmax-zero-1fr",
+            "title": "minmax(0, 1fr) 与最小内容宽度",
+            "summary": "1fr 的最小值默认是 auto，即项目的 min-content 宽度；当卡片内有长单词、长链接或不换行内容时，轨道会被撑开导致溢出。写成 minmax(0, 1fr) 把最小宽度压到 0，让 1fr 真正按剩余空间分配。",
+            "reason": "这是卡片列表出现横向溢出的最常见原因，也是本题要求能解释的第二项知识点。",
+            "cost": [
+              15,
+              25
+            ],
+            "costReason": "需要理解 fr 的隐含最小值规则，并用长内容案例复现溢出再修复。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "minmax(0, 1fr) 与最小内容宽度",
+            "depth": 0,
+            "position": {
+              "x": 228,
+              "y": 126
+            }
+          },
+          {
+            "id": "intrinsic-sizing",
+            "title": "min-content 与 max-content 内在尺寸",
+            "summary": "项目的内容会贡献 min-content（最窄可断行宽度）和 max-content（不换行的完整宽度），Grid 轨道在 auto 最小值下会参考它们。",
+            "reason": "不理解内在尺寸就无法解释为什么 minmax(0, 1fr) 能修复溢出，只能死记写法。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "概念抽象，需要用长短不同的文本内容对比观察轨道宽度。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "min-content 与 max-content 内在尺寸",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 126
+            }
+          },
+          {
+            "id": "overflow-debug",
+            "title": "横向溢出的定位与排查",
+            "summary": "用开发者工具检查 grid 轨道实际宽度、项目 min-content 宽度，判断溢出是来自轨道最小值、项目的固定宽度还是不可断行内容。",
+            "reason": "完成标准是“不溢出”，需要能定位溢出源而不只是套用写法。",
+            "cost": [
+              10,
+              20
+            ],
+            "costReason": "需要熟悉一点浏览器布局检查面板，并在示例中实操一次。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "横向溢出的定位与排查",
+            "depth": 0,
+            "position": {
+              "x": 456,
+              "y": 0
+            }
+          },
+          {
+            "id": "gap-padding",
+            "title": "gap 与容器内边距",
+            "summary": "用 gap 控制卡片间距，配合容器 padding 留白，避免用 margin 拼凑导致宽度计算失控。",
+            "reason": "间距写法不当会加剧宽度计算问题，正确使用 gap 是稳定不溢出的组成部分。",
+            "cost": [
+              5,
+              10
+            ],
+            "costReason": "属性简单，替换现有 margin 写法即可验证。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "gap 与容器内边距",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 252
+            }
+          },
+          {
+            "id": "auto-fill-vs-fit",
+            "title": "auto-fit 与 auto-fill 的区别",
+            "summary": "auto-fill 会保留空轨道，auto-fit 会折叠空轨道让已有卡片拉伸填满；卡片数量少时两者视觉差异明显。",
+            "reason": "能区分两者才能解释所选写法在卡片较少时的表现，避免误用。",
+            "cost": [
+              5,
+              15
+            ],
+            "costReason": "只需在卡片数量不同的两种场景下对比观察。",
+            "kind": "foundation",
+            "english": "前置知识",
+            "query": "auto-fit 与 auto-fill 的区别",
+            "depth": 0,
+            "position": {
+              "x": 0,
+              "y": 378
+            }
+          },
+          {
+            "id": "goal",
+            "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+            "summary": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+            "kind": "goal",
+            "english": "学习目标",
+            "reason": "用独立练习检验目标成果。",
+            "cost": [
+              0,
+              0
+            ],
+            "costReason": "目标验证单列。",
+            "query": "用 CSS Grid 实现不溢出的响应式卡片列表",
+            "position": {
+              "x": 684,
+              "y": 0
+            },
+            "depth": 0
+          }
+        ],
+        "edges": [
+          {
+            "source": "grid-container",
+            "target": "auto-fit-minmax",
+            "relation": "required",
+            "reason": "不了解容器与轨道的关系就无法写出并验证自动列数写法。"
+          },
+          {
+            "source": "intrinsic-sizing",
+            "target": "minmax-zero-1fr",
+            "relation": "required",
+            "reason": "不清楚 fr 最小值参考 min-content，就无法解释 minmax(0, 1fr) 为何能解决溢出。"
+          },
+          {
+            "source": "minmax-zero-1fr",
+            "target": "overflow-debug",
+            "relation": "required",
+            "reason": "排查溢出需要以“轨道最小值为 0 可避免撑开”为判断依据。"
+          },
+          {
+            "source": "auto-fit-minmax",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不会写自动列数就无法做出随容器宽度换列的卡片列表。"
+          },
+          {
+            "source": "minmax-zero-1fr",
+            "target": "goal",
+            "relation": "required",
+            "reason": "不会用它就无法保证长内容场景下不溢出，也无法解释其作用。"
+          },
+          {
+            "source": "overflow-debug",
+            "target": "goal",
+            "relation": "required",
+            "reason": "无法定位溢出源就达不到“实际不溢出”的验证标准。"
+          },
+          {
+            "source": "intrinsic-sizing",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "有助于把两项写法的作用讲清楚，但不是跑通布局的必要条件。"
+          },
+          {
+            "source": "gap-padding",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "让间距实现更稳健，替代 margin 拼凑写法可减少宽度计算问题。"
+          },
+          {
+            "source": "auto-fill-vs-fit",
+            "target": "goal",
+            "relation": "suggested",
+            "reason": "在解释写法选择时能补充说明卡片较少时的表现差异。"
+          }
+        ],
+        "knownMatches": [
+          {
+            "nodeId": "grid-container",
+            "excerpt": "我会 CSS 选择器、盒模型"
+          }
+        ]
+      }
+    }
+  ],
+  "initial": {
+    "id": "1d9b44eb-629b-4230-97cb-61c80355674f",
+    "goal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+    "known": "我会 CSS 选择器、盒模型和基础媒体查询。",
+    "graph": {
+      "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+      "criterion": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "grid-container",
+          "title": "Grid 容器与轨道",
+          "summary": "用 display:grid 建立网格容器，通过 grid-template-columns 定义列轨道；理解容器与项目、显式轨道的基本关系。",
+          "reason": "卡片列表的列结构由容器上的轨道定义决定，是后续所有响应式写法的载体。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念少且直观，但需要动手写一个最小示例确认轨道生效。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "Grid 容器与轨道",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "auto-fit-minmax",
+          "title": "repeat(auto-fit, minmax(...)) 的自动列数",
+          "summary": "repeat 配合 auto-fit 让浏览器按容器可用宽度自动决定列数，minmax 给出每列的最小与最大宽度；卡片因此在不写媒体查询的情况下自动换列。",
+          "reason": "这是实现响应式卡片列表的核心写法，直接决定列数随容器宽度变化。",
+          "cost": [
+            15,
+            25
+          ],
+          "costReason": "需要理解 auto-fit 与 minmax 的组合语义，并通过改变容器宽度观察列数变化来验证。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "repeat(auto-fit, minmax(...)) 的自动列数",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "minmax-zero-1fr",
+          "title": "minmax(0, 1fr) 与最小内容宽度",
+          "summary": "1fr 的最小值默认是 auto，即项目的 min-content 宽度；当卡片内有长单词、长链接或不换行内容时，轨道会被撑开导致溢出。写成 minmax(0, 1fr) 把最小宽度压到 0，让 1fr 真正按剩余空间分配。",
+          "reason": "这是卡片列表出现横向溢出的最常见原因，也是本题要求能解释的第二项知识点。",
+          "cost": [
+            15,
+            25
+          ],
+          "costReason": "需要理解 fr 的隐含最小值规则，并用长内容案例复现溢出再修复。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "minmax(0, 1fr) 与最小内容宽度",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "intrinsic-sizing",
+          "title": "min-content 与 max-content 内在尺寸",
+          "summary": "项目的内容会贡献 min-content（最窄可断行宽度）和 max-content（不换行的完整宽度），Grid 轨道在 auto 最小值下会参考它们。",
+          "reason": "不理解内在尺寸就无法解释为什么 minmax(0, 1fr) 能修复溢出，只能死记写法。",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "概念抽象，需要用长短不同的文本内容对比观察轨道宽度。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "min-content 与 max-content 内在尺寸",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "overflow-debug",
+          "title": "横向溢出的定位与排查",
+          "summary": "用开发者工具检查 grid 轨道实际宽度、项目 min-content 宽度，判断溢出是来自轨道最小值、项目的固定宽度还是不可断行内容。",
+          "reason": "完成标准是“不溢出”，需要能定位溢出源而不只是套用写法。",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要熟悉一点浏览器布局检查面板，并在示例中实操一次。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "横向溢出的定位与排查",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "gap-padding",
+          "title": "gap 与容器内边距",
+          "summary": "用 gap 控制卡片间距，配合容器 padding 留白，避免用 margin 拼凑导致宽度计算失控。",
+          "reason": "间距写法不当会加剧宽度计算问题，正确使用 gap 是稳定不溢出的组成部分。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "属性简单，替换现有 margin 写法即可验证。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "gap 与容器内边距",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "auto-fill-vs-fit",
+          "title": "auto-fit 与 auto-fill 的区别",
+          "summary": "auto-fill 会保留空轨道，auto-fit 会折叠空轨道让已有卡片拉伸填满；卡片数量少时两者视觉差异明显。",
+          "reason": "能区分两者才能解释所选写法在卡片较少时的表现，避免误用。",
+          "cost": [
+            5,
+            15
+          ],
+          "costReason": "只需在卡片数量不同的两种场景下对比观察。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "auto-fit 与 auto-fill 的区别",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+          "summary": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 CSS Grid 实现不溢出的响应式卡片列表",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "grid-container",
+          "target": "auto-fit-minmax",
+          "relation": "required",
+          "reason": "不了解容器与轨道的关系就无法写出并验证自动列数写法。"
+        },
+        {
+          "source": "intrinsic-sizing",
+          "target": "minmax-zero-1fr",
+          "relation": "required",
+          "reason": "不清楚 fr 最小值参考 min-content，就无法解释 minmax(0, 1fr) 为何能解决溢出。"
+        },
+        {
+          "source": "minmax-zero-1fr",
+          "target": "overflow-debug",
+          "relation": "required",
+          "reason": "排查溢出需要以“轨道最小值为 0 可避免撑开”为判断依据。"
+        },
+        {
+          "source": "auto-fit-minmax",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会写自动列数就无法做出随容器宽度换列的卡片列表。"
+        },
+        {
+          "source": "minmax-zero-1fr",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会用它就无法保证长内容场景下不溢出，也无法解释其作用。"
+        },
+        {
+          "source": "overflow-debug",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法定位溢出源就达不到“实际不溢出”的验证标准。"
+        },
+        {
+          "source": "intrinsic-sizing",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "有助于把两项写法的作用讲清楚，但不是跑通布局的必要条件。"
+        },
+        {
+          "source": "gap-padding",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "让间距实现更稳健，替代 margin 拼凑写法可减少宽度计算问题。"
+        },
+        {
+          "source": "auto-fill-vs-fit",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "在解释写法选择时能补充说明卡片较少时的表现差异。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "grid-container",
+          "excerpt": "我会 CSS 选择器、盒模型"
+        }
+      ]
+    },
+    "declared": [],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+          "originalKnown": "我会 CSS 选择器、盒模型和基础媒体查询。",
+          "candidates": [
+            {
+              "nodeId": "grid-container",
+              "excerpt": "我会 CSS 选择器、盒模型"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "grid-container",
+                "title": "Grid 容器与轨道"
+              },
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              55,
+              100
+            ],
+            "nextId": "grid-container",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "grid-container",
+                "title": "Grid 容器与轨道"
+              },
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              55,
+              100
+            ],
+            "nextId": "grid-container",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:20.835Z"
+      }
+    ]
+  },
+  "adjusted": {
+    "id": "1d9b44eb-629b-4230-97cb-61c80355674f",
+    "goal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+    "known": "我会 CSS 选择器、盒模型和基础媒体查询。",
+    "graph": {
+      "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+      "criterion": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+      "goalId": "goal",
+      "nodes": [
+        {
+          "id": "grid-container",
+          "title": "Grid 容器与轨道",
+          "summary": "用 display:grid 建立网格容器，通过 grid-template-columns 定义列轨道；理解容器与项目、显式轨道的基本关系。",
+          "reason": "卡片列表的列结构由容器上的轨道定义决定，是后续所有响应式写法的载体。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "概念少且直观，但需要动手写一个最小示例确认轨道生效。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "Grid 容器与轨道",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "id": "auto-fit-minmax",
+          "title": "repeat(auto-fit, minmax(...)) 的自动列数",
+          "summary": "repeat 配合 auto-fit 让浏览器按容器可用宽度自动决定列数，minmax 给出每列的最小与最大宽度；卡片因此在不写媒体查询的情况下自动换列。",
+          "reason": "这是实现响应式卡片列表的核心写法，直接决定列数随容器宽度变化。",
+          "cost": [
+            15,
+            25
+          ],
+          "costReason": "需要理解 auto-fit 与 minmax 的组合语义，并通过改变容器宽度观察列数变化来验证。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "repeat(auto-fit, minmax(...)) 的自动列数",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 0
+          }
+        },
+        {
+          "id": "minmax-zero-1fr",
+          "title": "minmax(0, 1fr) 与最小内容宽度",
+          "summary": "1fr 的最小值默认是 auto，即项目的 min-content 宽度；当卡片内有长单词、长链接或不换行内容时，轨道会被撑开导致溢出。写成 minmax(0, 1fr) 把最小宽度压到 0，让 1fr 真正按剩余空间分配。",
+          "reason": "这是卡片列表出现横向溢出的最常见原因，也是本题要求能解释的第二项知识点。",
+          "cost": [
+            15,
+            25
+          ],
+          "costReason": "需要理解 fr 的隐含最小值规则，并用长内容案例复现溢出再修复。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "minmax(0, 1fr) 与最小内容宽度",
+          "depth": 0,
+          "position": {
+            "x": 228,
+            "y": 126
+          }
+        },
+        {
+          "id": "intrinsic-sizing",
+          "title": "min-content 与 max-content 内在尺寸",
+          "summary": "项目的内容会贡献 min-content（最窄可断行宽度）和 max-content（不换行的完整宽度），Grid 轨道在 auto 最小值下会参考它们。",
+          "reason": "不理解内在尺寸就无法解释为什么 minmax(0, 1fr) 能修复溢出，只能死记写法。",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "概念抽象，需要用长短不同的文本内容对比观察轨道宽度。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "min-content 与 max-content 内在尺寸",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 126
+          }
+        },
+        {
+          "id": "overflow-debug",
+          "title": "横向溢出的定位与排查",
+          "summary": "用开发者工具检查 grid 轨道实际宽度、项目 min-content 宽度，判断溢出是来自轨道最小值、项目的固定宽度还是不可断行内容。",
+          "reason": "完成标准是“不溢出”，需要能定位溢出源而不只是套用写法。",
+          "cost": [
+            10,
+            20
+          ],
+          "costReason": "需要熟悉一点浏览器布局检查面板，并在示例中实操一次。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "横向溢出的定位与排查",
+          "depth": 0,
+          "position": {
+            "x": 456,
+            "y": 0
+          }
+        },
+        {
+          "id": "gap-padding",
+          "title": "gap 与容器内边距",
+          "summary": "用 gap 控制卡片间距，配合容器 padding 留白，避免用 margin 拼凑导致宽度计算失控。",
+          "reason": "间距写法不当会加剧宽度计算问题，正确使用 gap 是稳定不溢出的组成部分。",
+          "cost": [
+            5,
+            10
+          ],
+          "costReason": "属性简单，替换现有 margin 写法即可验证。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "gap 与容器内边距",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 252
+          }
+        },
+        {
+          "id": "auto-fill-vs-fit",
+          "title": "auto-fit 与 auto-fill 的区别",
+          "summary": "auto-fill 会保留空轨道，auto-fit 会折叠空轨道让已有卡片拉伸填满；卡片数量少时两者视觉差异明显。",
+          "reason": "能区分两者才能解释所选写法在卡片较少时的表现，避免误用。",
+          "cost": [
+            5,
+            15
+          ],
+          "costReason": "只需在卡片数量不同的两种场景下对比观察。",
+          "kind": "foundation",
+          "english": "前置知识",
+          "query": "auto-fit 与 auto-fill 的区别",
+          "depth": 0,
+          "position": {
+            "x": 0,
+            "y": 378
+          }
+        },
+        {
+          "id": "goal",
+          "title": "用 CSS Grid 实现不溢出的响应式卡片列表",
+          "summary": "能独立写出一个卡片列表的 Grid 布局：在容器宽度变化时卡片自动换列、不出现横向溢出；能分别说明 repeat(auto-fit, minmax(...)) 与 minmax(0, 1fr) 各自解决什么问题，并在实际代码中正确使用。",
+          "kind": "goal",
+          "english": "学习目标",
+          "reason": "用独立练习检验目标成果。",
+          "cost": [
+            0,
+            0
+          ],
+          "costReason": "目标验证单列。",
+          "query": "用 CSS Grid 实现不溢出的响应式卡片列表",
+          "position": {
+            "x": 684,
+            "y": 0
+          },
+          "depth": 0
+        }
+      ],
+      "edges": [
+        {
+          "source": "grid-container",
+          "target": "auto-fit-minmax",
+          "relation": "required",
+          "reason": "不了解容器与轨道的关系就无法写出并验证自动列数写法。"
+        },
+        {
+          "source": "intrinsic-sizing",
+          "target": "minmax-zero-1fr",
+          "relation": "required",
+          "reason": "不清楚 fr 最小值参考 min-content，就无法解释 minmax(0, 1fr) 为何能解决溢出。"
+        },
+        {
+          "source": "minmax-zero-1fr",
+          "target": "overflow-debug",
+          "relation": "required",
+          "reason": "排查溢出需要以“轨道最小值为 0 可避免撑开”为判断依据。"
+        },
+        {
+          "source": "auto-fit-minmax",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会写自动列数就无法做出随容器宽度换列的卡片列表。"
+        },
+        {
+          "source": "minmax-zero-1fr",
+          "target": "goal",
+          "relation": "required",
+          "reason": "不会用它就无法保证长内容场景下不溢出，也无法解释其作用。"
+        },
+        {
+          "source": "overflow-debug",
+          "target": "goal",
+          "relation": "required",
+          "reason": "无法定位溢出源就达不到“实际不溢出”的验证标准。"
+        },
+        {
+          "source": "intrinsic-sizing",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "有助于把两项写法的作用讲清楚，但不是跑通布局的必要条件。"
+        },
+        {
+          "source": "gap-padding",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "让间距实现更稳健，替代 margin 拼凑写法可减少宽度计算问题。"
+        },
+        {
+          "source": "auto-fill-vs-fit",
+          "target": "goal",
+          "relation": "suggested",
+          "reason": "在解释写法选择时能补充说明卡片较少时的表现差异。"
+        }
+      ],
+      "knownMatches": [
+        {
+          "nodeId": "grid-container",
+          "excerpt": "我会 CSS 选择器、盒模型"
+        }
+      ]
+    },
+    "declared": [
+      "grid-container"
+    ],
+    "turns": {},
+    "attempts": {},
+    "sources": {},
+    "events": [
+      {
+        "action": "动态建图",
+        "detail": {
+          "originalGoal": "用 CSS Grid 做不溢出的响应式卡片列表，能解释 repeat(auto-fit, minmax(...)) 和 minmax(0, 1fr) 各解决什么。",
+          "originalKnown": "我会 CSS 选择器、盒模型和基础媒体查询。",
+          "candidates": [
+            {
+              "nodeId": "grid-container",
+              "excerpt": "我会 CSS 选择器、盒模型"
+            }
+          ],
+          "declared": [],
+          "withoutKnown": {
+            "nodes": [
+              {
+                "id": "grid-container",
+                "title": "Grid 容器与轨道"
+              },
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              55,
+              100
+            ],
+            "nextId": "grid-container",
+            "choices": []
+          },
+          "withKnown": {
+            "nodes": [
+              {
+                "id": "grid-container",
+                "title": "Grid 容器与轨道"
+              },
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              55,
+              100
+            ],
+            "nextId": "grid-container",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:20.835Z"
+      },
+      {
+        "action": "调整已有知识",
+        "detail": {
+          "id": "grid-container",
+          "before": {
+            "nodes": [
+              {
+                "id": "grid-container",
+                "title": "Grid 容器与轨道"
+              },
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              55,
+              100
+            ],
+            "nextId": "grid-container",
+            "choices": []
+          },
+          "after": {
+            "nodes": [
+              {
+                "id": "auto-fit-minmax",
+                "title": "repeat(auto-fit, minmax(...)) 的自动列数"
+              },
+              {
+                "id": "intrinsic-sizing",
+                "title": "min-content 与 max-content 内在尺寸"
+              },
+              {
+                "id": "minmax-zero-1fr",
+                "title": "minmax(0, 1fr) 与最小内容宽度"
+              },
+              {
+                "id": "overflow-debug",
+                "title": "横向溢出的定位与排查"
+              }
+            ],
+            "cost": [
+              50,
+              90
+            ],
+            "nextId": "auto-fit-minmax",
+            "choices": []
+          }
+        },
+        "at": "2026-12-02T16:40:21.357Z"
+      }
+    ]
+  },
+  "errors": []
+}

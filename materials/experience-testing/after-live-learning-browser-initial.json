@@ -1,0 +1,161 @@
+{
+  "mode": "真实 Edge，复测题和失败作答为当前阶段的真实直答回包；通过页面提交修复后作答",
+  "initial": {
+    "probe": {
+      "prompt": "某电商数据库有客户表（每行一个客户，主键为客户编号）和订单表（每行一笔订单，外键指向客户，允许同一客户有多笔或零笔订单）。请构造一条查询，找出从未产生订单的客户，保证结果既不重复也不遗漏任何客户；在运行前，先预测再验证：对零订单客户和多订单客户分别会得到怎样的结果行数与计数取值，并说明这些取值与去重计数的差异及原因。若对列的可空性或连接方式有假设，请先说明。",
+      "criteria": [
+        "能写出可执行的反连接查询，利用连接后未匹配侧的空值判断筛出目标记录，且结果去重、不遗漏任何应包含的主体",
+        "能根据连接语义推算不同匹配情况下的结果行数与计数取值，并说明与去重计数产生差异的原因"
+      ],
+      "phase": "diagnosis"
+    },
+    "answer": "LEFT JOIN 会删掉没有订单的客户，每位客户都只有一行。JOIN 后找不到没下单的客户。",
+    "review": {
+      "verdict": "gap",
+      "barrier": "错误认知",
+      "feedback": "回答把 LEFT JOIN 的保留行为理解反了：它声称 LEFT JOIN 会删掉没有订单的客户，实际 LEFT JOIN 会保留左表全部客户、对无匹配的右表列填 NULL，因此不能用“删掉”来解释。回答也未给出可执行的反连接查询（如 LEFT JOIN ... WHERE 订单表.客户编号 IS NULL 或 NOT EXISTS），没有说明连接假设与列可空性，也没有按要求预测并验证零订单客户、多订单客户的结果行数与计数取值，更没有与去重计数（COUNT(DISTINCT)）的差异及原因。两个评分点均未满足，证据为空是因为回答中虽有明确错误句，但按任务要求仅在发现错误时用错误原句支持对应 false，这里用错误原句作为 false 证据即可。",
+      "repair": "先纠正连接语义：LEFT JOIN 保留左表所有行，右表无匹配时右表列全为 NULL。给出反连接写法示例：SELECT c.客户编号 FROM 客户 c LEFT JOIN 订单 o ON c.客户编号 = o.客户编号 WHERE o.客户编号 IS NULL；或 NOT EXISTS 写法。再预测验证：零订单客户在 LEFT JOIN 后得到 1 行且右表列为 NULL，被 WHERE IS NULL 筛出；多订单客户在 LEFT JOIN 后得到与订单数相同的多行，用 DISTINCT 才能去重计数，而 COUNT(*) 与 COUNT(DISTINCT 客户编号) 的差异正源于一对多连接的行膨胀；无匹配客户的右表列 NULL 不会被 COUNT(右表列) 计入。说明假设：订单表外键是否可空、客户编号是否非空主键，若外键可空需注意 NULL 外键不匹配任何客户。",
+      "searchTerms": "写出可执行的反连接查询，利用连接后未匹配侧的空值判断筛出目标记录，且结果去重、不遗漏任何应包含的主体",
+      "evidence": [
+        {
+          "criterion": "能写出可执行的反连接查询，利用连接后未匹配侧的空值判断筛出目标记录，且结果去重、不遗漏任何应包含的主体",
+          "met": false,
+          "quote": "LEFT JOIN 会删掉没有订单的客户，每位客户都只有一行。JOIN 后找不到没下单的客户。"
+        },
+        {
+          "criterion": "能根据连接语义推算不同匹配情况下的结果行数与计数取值，并说明与去重计数产生差异的原因",
+          "met": false,
+          "quote": "LEFT JOIN 会删掉没有订单的客户，每位客户都只有一行。JOIN 后找不到没下单的客户。"
+        }
+      ]
+    }
+  },
+  "retest": {
+    "prompt": "某内容社区有作者表（每行一位作者，主键为作者编号）和文章表（每行一篇文章，外键指向作者，同一位作者可发表零篇或多篇文章）。请构造一条可执行查询，找出从未发表过文章的作者，保证结果不重复、不漏作者；运行前先预测再验证：对零篇文章的作者和多篇文章的作者，连接后的结果行数及相应计数取值分别是多少，并说明这些取值与去重计数产生差异的原因。若对列可空性或连接方式有假设，请先说明。",
+    "criteria": [
+      "能写出可执行的反连接查询，利用连接后未匹配侧的空值判断筛出目标记录，且结果去重、不遗漏任何应包含的主体",
+      "能根据连接语义推算不同匹配情况下的结果行数与计数取值，并说明与去重计数产生差异的原因"
+    ],
+    "phase": "retest"
+  },
+  "checks": [
+    {
+      "key": "retest-score",
+      "body": {
+        "message": "模型输出校验未通过。 诊断状态无效。"
+      },
+      "before": "40–85 分钟",
+      "after": "40–85 分钟",
+      "verified": false,
+      "next": "LEFT JOIN 的保留行为",
+      "events": [
+        {
+          "action": "动态建图",
+          "detail": {
+            "originalGoal": "使用 PostgreSQL LEFT JOIN 找出从未下单的客户，并解释一对多订单为什么会改变行数和计数。",
+            "originalKnown": "我已会 SELECT、WHERE 和主键。",
+            "candidates": [
+              {
+                "nodeId": "join-key-choice",
+                "excerpt": "我已会 SELECT、WHERE 和主键。"
+              }
+            ],
+            "declared": [],
+            "withoutKnown": {
+              "nodes": [
+                {
+                  "id": "left-join-basics",
+                  "title": "LEFT JOIN 的保留行为"
+                },
+                {
+                  "id": "join-key-choice",
+                  "title": "连接键与主键/外键的选择"
+                },
+                {
+                  "id": "anti-join-null-check",
+                  "title": "反连接的空值判断"
+                },
+                {
+                  "id": "one-to-many-fanout",
+                  "title": "一对多连接的行数放大"
+                },
+                {
+                  "id": "count-vs-count-distinct",
+                  "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+                },
+                {
+                  "id": "predict-then-verify",
+                  "title": "预测—验证的查询调试方法"
+                }
+              ],
+              "cost": [
+                40,
+                85
+              ],
+              "nextId": "left-join-basics",
+              "choices": []
+            },
+            "withKnown": {
+              "nodes": [
+                {
+                  "id": "left-join-basics",
+                  "title": "LEFT JOIN 的保留行为"
+                },
+                {
+                  "id": "join-key-choice",
+                  "title": "连接键与主键/外键的选择"
+                },
+                {
+                  "id": "anti-join-null-check",
+                  "title": "反连接的空值判断"
+                },
+                {
+                  "id": "one-to-many-fanout",
+                  "title": "一对多连接的行数放大"
+                },
+                {
+                  "id": "count-vs-count-distinct",
+                  "title": "COUNT 与 COUNT(DISTINCT) 的差异"
+                },
+                {
+                  "id": "predict-then-verify",
+                  "title": "预测—验证的查询调试方法"
+                }
+              ],
+              "cost": [
+                40,
+                85
+              ],
+              "nextId": "left-join-basics",
+              "choices": []
+            }
+          },
+          "at": "2026-12-02T16:40:01.072Z"
+        }
+      ]
+    },
+    {
+      "key": "other-node-turn-1",
+      "prompt": "请以 members 表中 李雷、韩梅梅两位成员，checkins 表中只有韩梅梅打过卡为例，解释如何筛出没有打卡的人。请只讲本节点。",
+      "body": {
+        "answer": "只讲本节点（反连接的空值判断）：先做 LEFT JOIN 把左表全部保留，再用 WHERE 判断右表用于连接的列是否 IS NULL 来筛出无匹配行。\n\n例子数据（沿用追问中的表名与值）：\n\nmembers：id, name → (1,'李雷')、(2,'韩梅梅')\ncheckins：id, member_id → (101, 2)\n\n第 1 步，LEFT JOIN：\n\nSELECT m.id, m.name, c.id AS checkin_id\nFROM members m\nLEFT JOIN checkins c ON c.member_id = m.id;\n\n预测结果行数：李雷在 checkins 无匹配，右表列补 NULL，占 1 行；韩梅梅匹配 1 条打卡，占 1 行。结果共 2 行：\n\n(1,'李雷',NULL)\n(2,'韩梅梅',101)\n\n第 2 步，在 WHERE 中用右表连接列做空值判断：\n\nSELECT m.id, m.name\nFROM members m\nLEFT JOIN checkins c ON c.member_id = m.id\nWHERE c.id IS NULL;\n\n结果只有 (1,'李雷')。李雷之所以被留下，是因为 LEFT JOIN 给无匹配的右表列补了 NULL；韩梅梅有匹配，c.id = 101 不为 NULL，被过滤掉。\n\n本节点的判断列选择（关键约束）：应使用右表的主键列 c.id（或右表的连接列 c.member_id）来判断 IS NULL，二者在本例中都只在无匹配时为 NULL，结果一致。不要判左表的列，如 WHERE m.id IS NULL：左表在主查询中始终有值，永远不成立（除非数据本身存在 NULL 连接键）。\n\n常见错误：\n1. 写成 WHERE c.id = NULL：SQL 中与 NULL 用 = 比较结果恒为 UNKNOWN，返回 0 行，必须用 IS NULL。\n2. 把空值判断从 WHERE 移到 ON（ON c.member_id = m.id AND c.id IS NULL）：这等于改变了连接条件，不会得到“无匹配的左表行”，不符合本节点目标。\n3. 右表连接键本身可能存在 NULL 时，用连接键判空会把“右表存在但连接键为空”的行误判成“无匹配”。本例 checkins.member_id 假设非空；若不确定，用右表主键 c.id IS NULL 更稳。\n\n本节点内的验证方式：先手算每个成员在 LEFT JOIN 结果中的出现情况（李雷 1 行全 NULL，韩梅梅 1 行有值），再执行查询，确认结果行数等于无匹配成员数（1 行），且没有重复、没有漏掉李雷。\n\n行数放大和 COUNT/COUNT(DISTINCT) 的差异属于后续节点，不在本节点展开；本节点只需保证 IS NULL 判断放在 WHERE 中、判的是右表列，从而能准确筛出无打卡的人。",
+        "branches": []
+      }
+    },
+    {
+      "key": "other-node-turn-2",
+      "prompt": "沿用刚才的人名和表名，对比 WHERE checkins.id IS NULL 和 WHERE checkins.id = NULL，各自返回谁？",
+      "body": {
+        "answer": "沿用 members 和 checkins 两张表：members 有 (1,'李雷')、(2,'韩梅梅')，checkins 只有 (101,2) 一条记录。LEFT JOIN 后得到两行：(1,'李雷',NULL) 和 (2,'韩梅梅',101)。\n\n- WHERE c.id IS NULL：返回李雷，即 (1,'李雷')。李雷没有匹配的打卡记录，LEFT JOIN 把 checkins.id 补成 NULL，IS NULL 判断为真；韩梅梅匹配到 101，不为 NULL，所以被过滤掉。\n- WHERE c.id = NULL：返回 0 行，李雷和韩梅梅都不返回。SQL 中任何值与 NULL 用 = 比较，结果都是 UNKNOWN，不会为真，因此 WHERE 无法保留任何行。要判断 NULL 只能用 IS NULL（或 IS NOT NULL），不能用 = NULL。\n\n这是本节点的一条约束：判断列应选右表主键 c.id（或右表连接列 c.member_id），两者在本例中结果一致；不能判左表列 m.id IS NULL，因为左表列在主查询中始终有值。另一边，这一比较规则属于 SQL 三值逻辑的普遍规则，不只适用于本节点。",
+        "branches": []
+      }
+    },
+    {
+      "key": "separate-context",
+      "differentNodeStartedEmpty": true,
+      "differentNodeTurns": 2,
+      "originalNodeTurns": 2
+    }
+  ],
+  "answer": "假设 authors.id 与 articles.id 均为非空主键，articles.author_id 引用 authors.id。查未投稿作者：SELECT a.id FROM authors a LEFT JOIN articles p ON p.author_id = a.id WHERE p.id IS NULL; 无匹配时右表字段补 NULL，左表作者仍留一行。右表主键本身非空，所以这条 WHERE 只留下从未发文的作者，每人一行。比如 A 发三篇、B 发零篇，过滤前 A 有 3 行，B 有 1 行，共 4 行。按作者分组，A 的 COUNT(*) 和 COUNT(p.id) 都为 3，B 分别为 1 和 0，因为 COUNT(*) 统计保留行，COUNT(p.id) 忽略 NULL。COUNT(DISTINCT a.id) 数出现过的不同作者，按组都是 1；COUNT(DISTINCT p.id) 数不同的非空文章，本例没有额外一对多连接时与 COUNT(p.id) 相同。可按作者分组同时输出这几个计数，核对手算结果。"
+}

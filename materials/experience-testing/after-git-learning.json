@@ -1,0 +1,55 @@
+{
+  "mode": "Edge 真实动态地图与知乎诊断；Git 仓库位于临时目录，确实制造冲突、合并并验证",
+  "steps": [
+    {
+      "name": "生成理解诊断题",
+      "status": 200,
+      "data": {
+        "prompt": "同事在一个功能分支上完成了合并操作，需要你核实合并结果是否可靠。请说明你会依次检查哪些信息来判断合并是否正确完成，并说明每项检查能排除或确认什么风险。",
+        "criteria": [
+          "能区分不同检查手段各自针对的验证目标，而非笼统罗列命令",
+          "能依据检查结果指出可能存在的风险或异常，并说明对应的处理思路"
+        ],
+        "phase": "diagnosis"
+      }
+    },
+    {
+      "name": "核对答案",
+      "status": 200,
+      "data": {
+        "verdict": "uncertain",
+        "barrier": "证据不足",
+        "feedback": "已找到 1/2 项评分依据，其余需要进一步说明。",
+        "repair": "无需修复。可补充说明对快进合并与 no-ff 策略的预期差异，以及如何通过 git diff HEAD^1 HEAD^2 与合并后 HEAD 对比来验证合并内容是否等价于双方分支的预期结果。",
+        "searchTerms": "git merge 验证 合并结果检查 冲突解决 双父提交 合并后测试",
+        "evidence": [
+          {
+            "criterion": "能区分不同检查手段各自针对的验证目标，而非笼统罗列命令",
+            "met": true,
+            "quote": "我先用 git status 看是否还有 unmerged paths 或正在合并，git status --porcelain 无输出说明工作区干净，但它不能说明冲突解决的内容正确。"
+          },
+          {
+            "criterion": "能依据检查结果指出可能存在的风险或异常，并说明对应的处理思路",
+            "met": false,
+            "quote": "即使文件内误留标记或忘了某个需求，也可能提交成功；此时应依赖文件检查、历史 diff 和行为测试。"
+          }
+        ]
+      }
+    }
+  ],
+  "conflict": {
+    "exitStatus": 1,
+    "output": "Auto-merging message.txt\nCONFLICT (content): Merge conflict in message.txt\nAutomatic merge failed; fix conflicts and then commit the result.",
+    "unmerged": "UU message.txt",
+    "markers": "<<<<<<< HEAD\r\n支持过滤\r\n=======\r\n支持搜索\r\n>>>>>>> feature\r\n"
+  },
+  "result": {
+    "parents": 2,
+    "log": "*   2c5d229 resolve conflict\n|\\  \n| * d79b34e feature\n* | e8691b8 main\n|/  \n* ae0e357 base",
+    "status": "",
+    "mergedContent": "支持搜索和过滤"
+  },
+  "routeBefore": "5–10 分钟",
+  "answer": "我先用 git status 看是否还有 unmerged paths 或正在合并，git status --porcelain 无输出说明工作区干净，但它不能说明冲突解决的内容正确。用 git log --oneline --graph --all 或 git show -s --format=%P HEAD 查看拓扑，真正的非快进合并提交会有两个父提交。用 git show HEAD:message.txt 或打开实际文件核对内容，再运行有关测试。我的实际实验把“支持搜索”和“支持过滤”两边的修改合成“支持搜索和过滤”，HEAD 有两个父提交且没有冲突标记。即使文件内误留标记或忘了某个需求，也可能提交成功；此时应依赖文件检查、历史 diff 和行为测试。“Already up to date”或快进则无需新建有两个父提交的合并提交。",
+  "routeAfter": "5–10 分钟"
+}

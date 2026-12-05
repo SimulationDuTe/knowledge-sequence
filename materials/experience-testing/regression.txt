@@ -1,0 +1,44 @@
+
+> knowledge-sequence@0.1.0 test
+> node --disable-warning=ExperimentalWarning --test test/*.test.ts test/*.test.mjs
+
+✔ 无凭据时保留地图可用状态，外部资料明确返回暂不可用 (16.3311ms)
+✔ API 只将真实知乎 HTTPS 类型的原文候选返回给浏览器 (0.7417ms)
+✔ 知乎搜索区分上游超时和真实无结果 (1.2374ms)
+✔ 直答请求使用当前学习场景的节点与前置，并限制请求体大小 (1.7017ms)
+✔ 动态作答缺少可核对的原文，即使模型给出通过也只记待验证 (2.5691ms)
+✔ 堆砌关键词和要求改判都不能解锁；复测拒绝只给原题加提示语 (3.676ms)
+✔ 动态地图复用原规划器，已有知识必须与用户原文匹配 (3.4841ms)
+✔ 动态扩展使用关联边、概念去重、路线不变，并限制递归深度 (0.5095ms)
+✔ 答对诊断题保持待验证，独立复测通过才记录已验证 (0.2162ms)
+✔ 已知背景决定推荐路线，撤回后重新纳入仍有必要的节点 (1.2696ms)
+✔ 错题保留理解缺口，复测通过才解锁下一个节点 (0.1995ms)
+✔ 探索分支不会改变路线和成本 (0.2116ms)
+✔ 替代组使用增量成本，共用前置只计一次 (0.3085ms)
+✔ 前置环与悬空引用在输入边界被拒绝 (0.3531ms)
+✔ 目标验证等待全部场景通过 (0.1125ms)
+✔ 结果回填的不同错误分别给出能修正该误解的反馈 (0.1963ms)
+✔ 目标流程排序要求每一步顺序完整且正确 (0.1141ms)
+✔ Python 场景采用一条可达的收集结果路线，并说明替代选择 (0.1842ms)
+✔ 第二个目标使用自己的完成标准，两条必要前置都满足后才解锁运行预测 (0.2137ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.9809
+
+> knowledge-sequence@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1614 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:   0.42 kB
+dist/assets/index-BTwgIpIw.css   38.76 kB │ gzip:   8.41 kB
+dist/assets/index-D85Xdobr.js   493.68 kB │ gzip: 161.04 kB
+✓ built in 1.66s

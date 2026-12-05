@@ -1,0 +1,55 @@
+{
+  "phase": "before",
+  "mode": "Edge 实际 UI；草稿、分支复现及故障使用固定回包，来源与初始地图来自此前真实接口",
+  "checks": [
+    {
+      "action": "draft",
+      "switched": false,
+      "refreshed": false
+    },
+    {
+      "action": "branch",
+      "viewportBefore": "matrix(0.65, 0, 0, 0.65, 463.05, 175.55)",
+      "viewportAfter": "matrix(0.65, 0, 0, 0.65, 463.05, 175.55)",
+      "routeBefore": "40–85 分钟",
+      "routeAfter": "40–85 分钟",
+      "related": true,
+      "located": false,
+      "nodes": 9
+    },
+    {
+      "action": "goal-prerequisites",
+      "stayedBlocked": false,
+      "couldGenerate": true
+    },
+    {
+      "action": "mobile",
+      "starting": "matrix(0.381625, 0, 0, 0.381625, 20, 65.5548)",
+      "overview": "matrix(0.376914, 0, 0, 0.376914, 22, 67.4252)",
+      "touchZoom": "matrix(0.452297, 0, 0, 0.452297, -10, 49.7102)",
+      "touched": "matrix(0.452297, 0, 0, 0.452297, 30, 69.7103)",
+      "title": "LEFT JOIN 的保留行为",
+      "width": {
+        "actual": 390,
+        "viewport": 390
+      },
+      "drawerClosed": true,
+      "tapOpened": true,
+      "taps": [
+        {
+          "type": "touchstart",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        },
+        {
+          "type": "touchend",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        },
+        {
+          "type": "click",
+          "target": "<button class=\"primary route-button\" type=\"button\">进入诊断 <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-"
+        }
+      ]
+    }
+  ],
+  "browserErrors": []
+}
