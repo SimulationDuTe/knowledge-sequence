@@ -1,0 +1,25 @@
+name: Keep Render Service Warm
+
+on:
+  schedule:
+    # 每 10 分钟探活一次（小于 Render Free 15 分钟休眠阈值），仅请求轻量 /api/health，不消耗任何知乎接口额度
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /api/health
+        run: |
+          set -e
+          for i in 1 2; do
+            if body=$(curl -fsS --max-time 60 https://knowledge-sequence.onrender.com/api/health); then
+              echo "Health OK: $body"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
+          exit 1
