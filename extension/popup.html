@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知序 · 知乎伴读补前置</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <header class="head">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="知序" width="24" height="24" />
+        <div>
+          <h1>知序</h1>
+          <p>知乎伴读补前置</p>
+        </div>
+      </div>
+      <a id="open-home-link" class="home-link" href="https://knowledge-sequence.onrender.com" target="_blank" rel="noreferrer noopener">打开首页 ↗</a>
+    </header>
+
+    <section id="post-view" class="card" hidden>
+      <div class="badge-row">
+        <span class="badge" id="post-source-badge">已识别知乎原帖</span>
+        <span class="selection-badge" id="selection-badge" hidden>已带入划选段落</span>
+      </div>
+      <h2 id="post-title" class="post-title"></h2>
+      <p id="post-excerpt" class="post-excerpt"></p>
+
+      <label class="field-label" for="known-input">你已经会的基础（选填，帮你自动跳过）</label>
+      <input id="known-input" class="field-input" type="text" maxlength="200" placeholder="例如：知道基础概念，但中间推导没看懂" />
+
+      <button id="launch-btn" type="button" class="primary-btn">在知序中拆解前置步骤 →</button>
+    </section>
+
+    <section id="empty-view" class="card empty-card" hidden>
+      <h2>打开任意知乎帖子即可一键直入</h2>
+      <p>在知乎的问题、回答或专栏文章页，直接点页面右下角「用知序补前置」，或划选看不懂的段落点「拆解这段」，就能把原文带进知序。</p>
+      <button id="open-home-btn" type="button" class="primary-btn">直接打开知序网页 ↗</button>
+    </section>
+
+    <details class="settings">
+      <summary>高级：知序服务地址</summary>
+      <div class="settings-body">
+        <input id="origin-input" class="field-input" type="url" placeholder="https://knowledge-sequence.onrender.com" />
+        <div class="settings-actions">
+          <button id="save-origin-btn" type="button" class="secondary-btn">保存地址</button>
+          <span id="save-status" class="save-status" role="status"></span>
+        </div>
+      </div>
+    </details>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

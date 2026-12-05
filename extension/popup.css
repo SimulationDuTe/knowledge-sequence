@@ -1,0 +1,204 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 348px;
+  background: #fafaf8;
+  color: #181c1a;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.popup {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand img {
+  border-radius: 7px;
+  display: block;
+}
+
+.brand h1 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.brand p {
+  font-size: 11.5px;
+  color: #6b746f;
+  margin-top: 2px;
+}
+
+.home-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d9468;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(24, 28, 26, 0.09);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(24, 28, 26, 0.04);
+}
+
+.badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge, .selection-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge {
+  background: #ecf8f3;
+  color: #0d9468;
+}
+
+.selection-badge {
+  background: #fff4ec;
+  color: #b5541a;
+}
+
+.post-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #181c1a;
+}
+
+.post-excerpt {
+  font-size: 12.5px;
+  line-height: 1.58;
+  color: #4f5954;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty-card h2 {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.empty-card p {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #55605b;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d4641;
+  margin-top: 2px;
+}
+
+.field-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(24, 28, 26, 0.16);
+  background: #fafaf8;
+  font-size: 12.5px;
+  color: #181c1a;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: #0d9468;
+  background: #ffffff;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #181c1a;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: #0d9468;
+}
+
+.secondary-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(24, 28, 26, 0.16);
+  background: #ffffff;
+  color: #181c1a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  border-color: #0d9468;
+  color: #0d9468;
+}
+
+.settings {
+  font-size: 12px;
+  color: #6b746f;
+}
+
+.settings summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.settings-body {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.save-status {
+  font-size: 11.5px;
+  color: #0d9468;
+}

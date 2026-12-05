@@ -14,6 +14,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.zip': 'application/zip',
 };
 
 const securityHeaders = {
@@ -25,7 +26,8 @@ const securityHeaders = {
 async function serve(request) {
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/')) return handleApi(request, process.env);
-  if (!['GET', 'HEAD'].includes(request.method) || (url.pathname !== '/' && !url.pathname.startsWith('/assets/'))) {
+  const isDownload = url.pathname === '/zhixu-extension.zip';
+  if (!['GET', 'HEAD'].includes(request.method) || (url.pathname !== '/' && !isDownload && !url.pathname.startsWith('/assets/'))) {
     return new Response('页面不存在。', { status: 404, headers: securityHeaders });
   }
   const file = resolve(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1)));
@@ -34,7 +36,8 @@ async function serve(request) {
     return new Response(await readFile(file), {
       headers: {
         'Content-Type': types[extname(file)] ?? 'application/octet-stream',
-        'Cache-Control': url.pathname === '/' ? 'no-cache' : 'public, max-age=31536000, immutable',
+        'Cache-Control': url.pathname === '/' || isDownload ? 'no-cache' : 'public, max-age=31536000, immutable',
+        ...(isDownload ? { 'Content-Disposition': 'attachment; filename="zhixu-extension.zip"' } : {}),
         ...securityHeaders,
       },
     });

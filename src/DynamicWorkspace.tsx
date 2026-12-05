@@ -1,6 +1,6 @@
 import {
-  ArrowDownLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock3, Compass, Download, ExternalLink,
-  FileText, GitFork, ListChecks, Map as MapIcon, MessageSquare, MoreHorizontal, Plus, Search, SlidersHorizontal, Sparkles, X,
+  ArrowDownLeft, ArrowRight, Bookmark, BookOpen, Check, ChevronDown, Clock3, Compass, Copy, Download, ExternalLink,
+  FileText, GitFork, Link2, ListChecks, Map as MapIcon, MessageSquare, MoreHorizontal, Plus, Puzzle, Search, SlidersHorizontal, Sparkles, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { addExploration, confirmedKnown, dynamicStatuses, normalized, updateEdgeRelation, validateDynamicGraph, type Branch, type DynamicAttempt, type DynamicGraph,
@@ -121,13 +121,51 @@ function upsertHistory(list: Session[], item: Session): Session[] {
   return [item, ...list.filter(entry => entry.id !== item.id)].slice(0, maxHistory);
 }
 
+const zhihuUrlPattern = /(?:https?:\/\/)?(?:www\.|m\.|zhuanlan\.)?zhihu\.com\/(?:question\/\d+(?:\/answer\/\d+)?|p\/\d+|zvideo\/\d+)/i;
+
+function isZhihuPostUrl(value: string): boolean {
+  return zhihuUrlPattern.test(value.trim());
+}
+
+function buildBookmarklet(appOrigin: string): string {
+  const safeOrigin = appOrigin.replace(/\/+$/, '');
+  const code = `(function(){var h=location.hostname;if(!/(^|\\.)zhihu\\.com$/i.test(h)){alert('请在知乎问题、回答或专栏文章页点击此书签，即可一键带入知序拆解前置知识。');return;}var t=(document.querySelector('h1.QuestionHeader-title,h1.Post-Title')||{}).innerText||document.title||'';t=t.replace(/\\s*[-—|]\\s*知乎\\s*$/,'').trim();var sel=(window.getSelection?String(window.getSelection()):'').trim();var body=sel||((document.querySelector('.RichContent-inner,.Post-RichTextContainer,article')||{}).innerText||'');body=body.replace(/\\s+/g,' ').trim().slice(0,480);var pub=((document.querySelector('.AuthorInfo-name,.AuthorInfo-head')||{}).innerText||'知乎原帖').trim().slice(0,40);var u='${safeOrigin}/?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(t.slice(0,140))+'&excerpt='+encodeURIComponent(body)+'&publisher='+encodeURIComponent(pub);window.open(u,'_blank','noopener');})();`;
+  return `javascript:${code}`;
+}
+
+function parseIncomingZhihuParams(): { url?: string; title?: string; excerpt?: string; publisher?: string; known?: string } | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'fixtures') return null;
+    const rawUrl = (params.get('url') ?? '').trim();
+    const title = (params.get('title') ?? '').trim().slice(0, 160);
+    const excerpt = (params.get('excerpt') ?? '').trim().slice(0, 560);
+    const publisher = (params.get('publisher') ?? '').trim().slice(0, 60);
+    const known = (params.get('known') ?? '').trim().slice(0, 500);
+    let safeUrl: string | undefined;
+    if (rawUrl) {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol === 'https:' && (parsed.hostname === 'zhihu.com' || parsed.hostname.endsWith('.zhihu.com'))) {
+        safeUrl = parsed.href;
+      }
+    }
+    if (!safeUrl && !title && !excerpt) return null;
+    return { url: safeUrl, title: title || undefined, excerpt: excerpt || undefined, publisher: publisher || undefined, known: known || undefined };
+  } catch {
+    return null;
+  }
+}
+
 export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void }) {
   const [session, setSession] = useState(restore);
   const [history, setHistory] = useState<Session[]>(() => restoreHistory(session));
-  const [homeMode, setHomeMode] = useState<'posts' | 'paste'>('posts');
+  const [homeMode, setHomeMode] = useState<'posts' | 'paste' | 'connect'>('posts');
   const [discoverQuery, setDiscoverQuery] = useState('');
   const [discovering, setDiscovering] = useState(false);
   const [discoverError, setDiscoverError] = useState('');
+  const [discoverHint, setDiscoverHint] = useState('');
+  const [pendingSourceUrl, setPendingSourceUrl] = useState('');
+  const [copiedBookmarklet, setCopiedBookmarklet] = useState(false);
   const [discovered, setDiscovered] = useState<{ query: string; items: SourcePost[] } | null>(null);
   const [goal, setGoal] = useState(session?.goal ?? '');
   const [known, setKnown] = useState(session?.known ?? '');
@@ -149,6 +187,10 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
   const [delta, setDelta] = useState<RouteDelta | null>(null);
   const logDialog = useRef<HTMLDialogElement>(null);
   const moreMenu = useRef<HTMLDetailsElement>(null);
+  const bookmarkletRef = useRef<HTMLAnchorElement>(null);
+  const deepLinkHandled = useRef(false);
+  const appOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://knowledge-sequence.onrender.com';
+  const bookmarkletHref = buildBookmarklet(appOrigin);
 
   const base = session?.graph;
   const statuses = session ? dynamicStatuses(session.declared, session.attempts) : {};
@@ -245,12 +287,84 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
     }
   }, [session]);
 
+  useEffect(() => {
+    if (bookmarkletRef.current) {
+      bookmarkletRef.current.setAttribute('href', bookmarkletHref);
+    }
+  }, [bookmarkletHref, homeMode, session]);
+
+  useEffect(() => {
+    if (deepLinkHandled.current) return;
+    const incoming = parseIncomingZhihuParams();
+    if (!incoming) return;
+    deepLinkHandled.current = true;
+    try {
+      window.history.replaceState({}, '', window.location.pathname);
+    } catch { /* ignore */ }
+    setSession(null);
+    setShowRouteIntro(false);
+    setMapOpen(false);
+    setEditing(false);
+    if (incoming.title || incoming.excerpt) {
+      const title = incoming.title || (incoming.excerpt ? `${incoming.excerpt.slice(0, 34)}…` : '知乎原帖');
+      const excerpt = incoming.excerpt || `来自知乎原帖《${title}》`;
+      const derivedGoal = incoming.excerpt
+        ? `读懂这篇知乎内容：《${title}》。摘录：${incoming.excerpt.slice(0, 320)}`
+        : `读懂这篇知乎内容：《${title}》`;
+      void startExtend(derivedGoal, incoming.known ?? '', {
+        title,
+        publisher: incoming.publisher || '知乎原帖直入',
+        url: incoming.url,
+        excerpt,
+      });
+    } else if (incoming.url) {
+      setDiscoverQuery(incoming.url);
+      void resolveAndExtendZhihuUrl(incoming.url);
+    }
+  }, []);
+
+  async function resolveAndExtendZhihuUrl(rawUrl: string) {
+    if (discovering || generating) return;
+    setDiscovering(true);
+    setDiscoverError('');
+    setDiscoverHint('');
+    try {
+      const response = await fetch(`/api/zhihu/resolve?url=${encodeURIComponent(rawUrl.trim())}`);
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data) throw new Error(data?.message || '解析知乎链接失败，请重试。');
+      if (data.resolved && data.item) {
+        const postItem: SourcePost = {
+          title: data.item.title,
+          publisher: data.item.publisher || '知乎原帖',
+          url: data.item.url,
+          date: data.item.date,
+          excerpt: data.item.summary || `来自知乎原帖《${data.item.title}》`,
+        };
+        setPendingSourceUrl('');
+        extendFromPost(postItem);
+      } else {
+        setPendingSourceUrl(data.url || rawUrl.trim());
+        setDiscoverHint(data.message || '知乎限制了服务端直接读取正文，请贴一段原文，或用浏览器插件在知乎页一键直入。');
+        setHomeMode('paste');
+      }
+    } catch (error) {
+      setDiscoverError(problem(error));
+    } finally {
+      setDiscovering(false);
+    }
+  }
+
   async function runDiscover(keyword: string) {
     const q = keyword.trim();
     if (!q || discovering) return;
+    if (isZhihuPostUrl(q)) {
+      await resolveAndExtendZhihuUrl(q);
+      return;
+    }
     setDiscoverQuery(q);
     setDiscovering(true);
     setDiscoverError('');
+    setDiscoverHint('');
     try {
       const response = await fetch(`/api/zhihu/discover?q=${encodeURIComponent(q)}`);
       const data = await response.json().catch(() => null);
@@ -340,12 +454,29 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
     event.preventDefault();
     const trimmed = goal.trim();
     if (!trimmed) return;
+    if (isZhihuPostUrl(trimmed) && !trimmed.includes('\n') && trimmed.length < 300) {
+      void resolveAndExtendZhihuUrl(trimmed);
+      return;
+    }
     const excerptPost: SourcePost = {
       title: trimmed.length > 36 ? `${trimmed.slice(0, 36)}…` : trimmed,
-      publisher: '粘贴的知乎段落',
+      publisher: pendingSourceUrl ? '知乎原帖摘录' : '粘贴的知乎段落',
+      url: pendingSourceUrl || undefined,
       excerpt: trimmed,
     };
+    setPendingSourceUrl('');
+    setDiscoverHint('');
     void startExtend(trimmed, known, excerptPost);
+  }
+
+  async function copyBookmarkletCode() {
+    try {
+      await navigator.clipboard.writeText(bookmarkletHref);
+      setCopiedBookmarklet(true);
+      window.setTimeout(() => setCopiedBookmarklet(false), 2400);
+    } catch {
+      setDiscoverHint('未能自动复制，可直接将绿色按钮拖到浏览器书签栏。');
+    }
   }
 
   function returnToShelf() {
@@ -517,6 +648,9 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
                   <button type="button" onClick={() => { if (moreMenu.current) moreMenu.current.open = false; download(); }}>
                     <Download size={14} /> 导出学习记录
                   </button>
+                  <button type="button" onClick={() => { returnToShelf(); setHomeMode('connect'); }}>
+                    <Puzzle size={14} /> 知乎原帖直入插件 / 书签
+                  </button>
                   <button type="button" onClick={() => { if (moreMenu.current) moreMenu.current.open = false; openFixtures(); }}>
                     <Compass size={14} /> 打开内置示例
                   </button>
@@ -527,6 +661,9 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
         </>
       ) : (
         <div className="topbar-actions">
+          <button type="button" className="ghost-btn" onClick={() => setHomeMode('connect')}>
+            <Puzzle size={13} /> <span>知乎直入插件</span>
+          </button>
           {history.length > 0 && (
             <button type="button" className="ghost-btn" onClick={() => switchSession(history[0])}>继续上次学习</button>
           )}
@@ -540,28 +677,30 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
         <div className="shelf-column">
           <div className="shelf-heading">
             <h1>在知乎刷到看不懂的好帖子？从这里直接延伸</h1>
-            <p>搜一篇你想读懂的知乎回答，或直接贴上卡住你的段落，知序帮你把前置知识排成清晰几步。</p>
+            <p>贴知乎链接、用伴读插件从原帖直入，或搜一篇回答，知序帮你把前置知识排成清晰几步。</p>
           </div>
 
-          {/* Zhihu Post Search Bar + Mode Switcher (Zero AI-Chat Vibe) */}
+          {/* Zhihu Post Link & Search Bar + Mode Switcher */}
           <div className="shelf-controls">
-            <form onSubmit={searchZhihuPosts} className="zhihu-search-bar" role="search" aria-label="搜索知乎帖子">
-              <Search size={16} className="search-bar-icon" aria-hidden="true" />
+            <form onSubmit={searchZhihuPosts} className="zhihu-search-bar" role="search" aria-label="粘贴知乎链接或搜索知乎帖子">
+              {isZhihuPostUrl(discoverQuery)
+                ? <Link2 size={16} className="search-bar-icon is-link" aria-hidden="true" />
+                : <Search size={16} className="search-bar-icon" aria-hidden="true" />}
               <input
                 id="zhihu-discover-input"
                 type="text"
-                maxLength={120}
+                maxLength={400}
                 value={discoverQuery}
-                onChange={event => setDiscoverQuery(event.target.value)}
-                placeholder="搜一篇想读懂的知乎帖子，如「手冲咖啡」「财报」「AI 工具调用」…"
+                onChange={event => { setDiscoverQuery(event.target.value); setDiscoverError(''); }}
+                placeholder="粘贴知乎帖子链接（zhihu.com/...），或搜关键词如「手冲咖啡」…"
               />
               {discoverQuery && (
-                <button type="button" className="icon-button" aria-label="清空搜索" onClick={() => { setDiscoverQuery(''); setDiscovered(null); setDiscoverError(''); }}>
+                <button type="button" className="icon-button" aria-label="清空输入" onClick={() => { setDiscoverQuery(''); setDiscovered(null); setDiscoverError(''); setDiscoverHint(''); }}>
                   <X size={14} />
                 </button>
               )}
-              <button type="submit" className="primary search-bar-btn" disabled={discovering || !discoverQuery.trim()}>
-                {discovering ? '搜索中…' : '搜知乎'}
+              <button type="submit" className="primary search-bar-btn" disabled={discovering || generating || !discoverQuery.trim()}>
+                {discovering ? (isZhihuPostUrl(discoverQuery) ? '解析中…' : '搜索中…') : (isZhihuPostUrl(discoverQuery) ? '直拆这篇' : '搜知乎')}
               </button>
             </form>
 
@@ -573,12 +712,15 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
                 <button type="button" role="tab" aria-selected={homeMode === 'paste'} onClick={() => setHomeMode('paste')}>
                   <FileText size={13} /> 贴一段知乎内容
                 </button>
+                <button type="button" role="tab" aria-selected={homeMode === 'connect'} onClick={() => setHomeMode('connect')}>
+                  <Puzzle size={13} /> 从知乎页直入
+                </button>
               </div>
               {discovered && homeMode === 'posts' ? (
                 <button type="button" className="text-button" onClick={() => { setDiscovered(null); setDiscoverQuery(''); }}>
                   返回精选帖子
                 </button>
-              ) : (
+              ) : homeMode === 'posts' ? (
                 <div className="hot-search-row" aria-label="热门知乎关键词">
                   <span>试试搜：</span>
                   {hotSearchTags.map(tag => (
@@ -587,7 +729,7 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
                     </button>
                   ))}
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
 
@@ -668,8 +810,27 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
                 ))
               )}
             </section>
-          ) : (
+          ) : homeMode === 'paste' ? (
             <form onSubmit={submitPasteForm} className="paste-sheet">
+              {discoverHint && (
+                <div className="paste-hint-banner" role="status">
+                  <Link2 size={14} />
+                  <div>
+                    <strong>已记录知乎原文链接</strong>
+                    <p>{discoverHint}</p>
+                  </div>
+                  <button type="button" className="text-button" onClick={() => setHomeMode('connect')}>改用插件直入 →</button>
+                </div>
+              )}
+              {pendingSourceUrl && (
+                <div className="pending-url-chip">
+                  <Link2 size={12} />
+                  <span>关联原帖：{pendingSourceUrl}</span>
+                  <button type="button" className="icon-button" aria-label="清除关联链接" onClick={() => { setPendingSourceUrl(''); setDiscoverHint(''); }}>
+                    <X size={12} />
+                  </button>
+                </div>
+              )}
               <label htmlFor="open-goal">贴上你在知乎看到的问题、回答，或看不懂的段落</label>
               <textarea id="open-goal" rows={4} required maxLength={750} value={goal} onChange={event => setGoal(event.target.value)}
                 placeholder="把知乎回答里让你卡住的那段话，或整篇帖子标题贴在这里…" />
@@ -682,6 +843,53 @@ export function DynamicWorkspace({ openFixtures }: { openFixtures: () => void })
                 </button>
               </div>
             </form>
+          ) : (
+            <section className="connect-grid" aria-label="从知乎帖子页直接进入知序">
+              <article className="connect-card">
+                <div className="connect-card-head">
+                  <span className="connect-badge">推荐 · 原生伴读</span>
+                  <h3>Chrome / Edge 知乎伴读插件</h3>
+                </div>
+                <p>安装后，打开任何知乎问题、回答或专栏文章页，右下角会自动出现「<b>用知序补前置 ↗</b>」按钮；划选看不懂的段落还会浮现「<b>拆解这段</b>」，一键带着原文直入知序。</p>
+                <ol className="connect-steps">
+                  <li>点击下方下载并解压插件包 <code>zhixu-extension.zip</code></li>
+                  <li>打开浏览器扩展页（<code>chrome://extensions</code> 或 <code>edge://extensions</code>），开启右上角「开发者模式」</li>
+                  <li>点「加载已解压的扩展程序」，选中解压后的目录即可在知乎生效</li>
+                </ol>
+                <div className="connect-actions">
+                  <a href="/zhixu-extension.zip" download="zhixu-extension.zip" className="connect-download-btn">
+                    <Download size={14} /> 下载 Chrome / Edge 插件 (.zip)
+                  </a>
+                </div>
+              </article>
+
+              <article className="connect-card">
+                <div className="connect-card-head">
+                  <span className="connect-badge subtle">零安装 · 3 秒可用</span>
+                  <h3>知乎一键直入书签（Bookmarklet）</h3>
+                </div>
+                <p>不想装插件？把下面这个绿色按钮<b>直接拖到浏览器书签栏</b>。以后刷知乎遇到看不懂的回答（可先划选卡住的段落），点一下书签栏里的它，立刻带着原文标题与段落跳进知序自动拆解。</p>
+                <div className="bookmarklet-box">
+                  <a
+                    ref={bookmarkletRef}
+                    href="#bookmarklet"
+                    draggable
+                    className="bookmarklet-pill"
+                    onClick={event => {
+                      event.preventDefault();
+                      setDiscoverHint('请把「用知序拆解这篇」按钮直接拖到浏览器顶部书签栏，或在右侧复制代码新建书签。');
+                    }}
+                    title="按住拖动到浏览器书签栏"
+                  >
+                    <Bookmark size={14} /> 用知序拆解这篇
+                  </a>
+                  <button type="button" className="secondary" onClick={() => void copyBookmarkletCode()}>
+                    {copiedBookmarklet ? <><Check size={13} /> 已复制书签代码</> : <><Copy size={13} /> 复制书签代码</>}
+                  </button>
+                </div>
+                {discoverHint && <p className="connect-tip" role="status">{discoverHint}</p>}
+              </article>
+            </section>
           )}
 
           <p className="home-footnote">

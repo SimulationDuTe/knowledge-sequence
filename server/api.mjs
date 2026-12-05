@@ -102,6 +102,173 @@ async function search(node, secret, fetcher, count = 4) {
   return { items: payload.Data.Items.map(normalizeSource).filter(Boolean), query: node.query };
 }
 
+const allowedZhihuHosts = new Set(['zhihu.com', 'www.zhihu.com', 'zhuanlan.zhihu.com', 'm.zhihu.com']);
+const invalidPageTitles = /^(知乎(\s*[-—]\s*有问题.*)?|安全验证|登录|404|页面不存在)$/i;
+
+function decodeEntities(text) {
+  return String(text ?? '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseZhihuPostUrl(raw) {
+  const input = typeof raw === 'string' ? raw.trim() : '';
+  if (!input || input.length > 500) return null;
+  let parsed;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+  } catch {
+    return null;
+  }
+  if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') || parsed.username || parsed.password) return null;
+  const host = parsed.hostname.toLowerCase();
+  if (!allowedZhihuHosts.has(host)) return null;
+  const path = parsed.pathname.replace(/\/+$/, '');
+  const answerMatch = path.match(/^\/question\/(\d+)\/answer\/(\d+)$/);
+  if (answerMatch) {
+    return {
+      kind: 'answer',
+      id: answerMatch[2],
+      questionId: answerMatch[1],
+      canonicalUrl: `https://www.zhihu.com/question/${answerMatch[1]}/answer/${answerMatch[2]}`,
+      queryHint: `zhihu.com/question/${answerMatch[1]}`,
+    };
+  }
+  const questionMatch = path.match(/^\/question\/(\d+)$/);
+  if (questionMatch) {
+    return {
+      kind: 'question',
+      id: questionMatch[1],
+      questionId: questionMatch[1],
+      canonicalUrl: `https://www.zhihu.com/question/${questionMatch[1]}`,
+      queryHint: `zhihu.com/question/${questionMatch[1]}`,
+    };
+  }
+  const articleMatch = path.match(/^\/p\/(\d+)$/);
+  if (articleMatch) {
+    const canonicalHost = host === 'zhuanlan.zhihu.com' ? 'zhuanlan.zhihu.com' : 'www.zhihu.com';
+    return {
+      kind: 'article',
+      id: articleMatch[1],
+      canonicalUrl: `https://${canonicalHost}/p/${articleMatch[1]}`,
+      queryHint: `zhuanlan.zhihu.com/p/${articleMatch[1]}`,
+    };
+  }
+  const zvideoMatch = path.match(/^\/zvideo\/(\d+)$/);
+  if (zvideoMatch) {
+    return {
+      kind: 'zvideo',
+      id: zvideoMatch[1],
+      canonicalUrl: `https://www.zhihu.com/zvideo/${zvideoMatch[1]}`,
+      queryHint: `zhihu.com/zvideo/${zvideoMatch[1]}`,
+    };
+  }
+  return null;
+}
+
+function readMetaContent(html, key) {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const patterns = [
+    new RegExp(`<meta[^>]+(?:property|name)=["']${escaped}["'][^>]+content=["']([^"']+)["']`, 'i'),
+    new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escaped}["']`, 'i'),
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (match?.[1]) return decodeEntities(match[1]);
+  }
+  return '';
+}
+
+function extractZhihuHtmlMeta(html) {
+  const rawTitle = readMetaContent(html, 'og:title')
+    || decodeEntities((html.match(/<title[^>]*>([^<]+)<\/title>/i) ?? [])[1] ?? '');
+  const title = rawTitle.replace(/\s*[-—|]\s*知乎\s*$/u, '').trim();
+  if (!title || title.length < 3 || invalidPageTitles.test(title)) return null;
+  const summary = (readMetaContent(html, 'og:description') || readMetaContent(html, 'description')).slice(0, 320);
+  const author = readMetaContent(html, 'author') || '知乎';
+  return { title, publisher: author, summary };
+}
+
+async function readTextLimited(response, maxBytes = 256000) {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      text += decoder.decode(value, { stream: true });
+      if (size >= maxBytes) break;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return text + decoder.decode();
+}
+
+async function resolveZhihuUrl(rawUrl, secret, fetcher) {
+  const target = parseZhihuPostUrl(rawUrl);
+  if (!target) {
+    throw new RequestError(400, '请输入有效的知乎问题、回答或专栏链接（zhihu.com / zhuanlan.zhihu.com）。');
+  }
+  if (secret) {
+    try {
+      const found = await search({ query: target.canonicalUrl }, secret, fetcher, 5);
+      const exact = found.items.find(item =>
+        item.url.includes(target.id) || (target.questionId && item.url.includes(`/question/${target.questionId}`)),
+      );
+      if (exact) {
+        return { resolved: true, source: 'search', item: { ...exact, url: target.canonicalUrl } };
+      }
+    } catch {
+      // Fall back to safe public metadata extraction below.
+    }
+  }
+  try {
+    const response = await fetcher(target.canonicalUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml',
+        'Accept-Language': 'zh-CN,zh;q=0.9',
+      },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(7000),
+    });
+    if (response.ok) {
+      const html = await readTextLimited(response, 256000);
+      const meta = extractZhihuHtmlMeta(html);
+      if (meta) {
+        return {
+          resolved: true,
+          source: 'meta',
+          item: {
+            title: meta.title,
+            publisher: meta.publisher,
+            url: target.canonicalUrl,
+            summary: meta.summary,
+          },
+        };
+      }
+    }
+  } catch {
+    // Zhihu may enforce anti-bot or login walls on server-side fetches; fall back cleanly.
+  }
+  return {
+    resolved: false,
+    url: target.canonicalUrl,
+    message: '知乎限制了服务端直接读取该链接正文。你可以使用浏览器插件或「知乎一键书签」在原帖页直接进入，或把看不懂的段落贴到下方。',
+  };
+}
+
 async function ask(body, secret, fetcher) {
   const entry = entries.get(body?.nodeId);
   const question = typeof body?.question === 'string' ? body.question.trim() : '';
@@ -167,6 +334,16 @@ export async function handleApi(request, environment, fetcher = fetch) {
       if (!quota.allowed) return json(429, { message: quota.message }, { 'Retry-After': String(quota.retryAfter) });
       try {
         return json(200, await search({ query: q }, secret, fetcher, 6));
+      } finally {
+        quota.release();
+      }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/zhihu/resolve') {
+      const targetUrl = (url.searchParams.get('url') ?? '').trim();
+      const quota = acquireQuota('search', request, environment);
+      if (!quota.allowed) return json(429, { message: quota.message }, { 'Retry-After': String(quota.retryAfter) });
+      try {
+        return json(200, await resolveZhihuUrl(targetUrl, secret, fetcher));
       } finally {
         quota.release();
       }

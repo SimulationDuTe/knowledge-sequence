@@ -303,3 +303,79 @@ test('首页知乎选帖接口只返回合法知乎 HTTPS 帖子并校验空查�
   assert.equal(body.items[0].title, '为什么手冲咖啡有时偏酸有时发苦？');
   assert.equal(body.items[0].summary, '萃取率和粉水比共同决定风味。');
 });
+
+test('知乎帖子链接解析只放行知乎域名，支持搜索直查、页面元数据兜底和防爬优雅降级', async () => {
+  // 非知乎域名与伪造子域均拒绝，杜绝 SSRF
+  const bad1 = await handleApi(new Request(`${origin}/api/zhihu/resolve?url=${encodeURIComponent('https://example.com/question/123')}`), configuration);
+  assert.equal(bad1.status, 400);
+  const bad2 = await handleApi(new Request(`${origin}/api/zhihu/resolve?url=${encodeURIComponent('https://zhihu.com.evil.test/question/123')}`), configuration);
+  assert.equal(bad2.status, 400);
+
+  // 1. 优先命中知乎官方搜索索引
+  const fromSearch = await handleApi(
+    new Request(`${origin}/api/zhihu/resolve?url=${encodeURIComponent('https://www.zhihu.com/question/556677/answer/889900?utm_id=1')}`),
+    configuration,
+    url => {
+      assert.equal(new URL(url).hostname, 'developer.zhihu.com');
+      return Response.json({
+        Code: 0,
+        Data: {
+          Items: [
+            {
+              Title: '为什么咖啡有时发苦？',
+              AuthorName: '知乎答主',
+              Url: 'https://www.zhihu.com/question/556677/answer/889900',
+              ContentText: '核心原因在于<em>过度萃取</em>导致大分子苦味物质析出。',
+            },
+          ],
+        },
+      });
+    },
+  );
+  assert.equal(fromSearch.status, 200);
+  const searchBody = await fromSearch.json();
+  assert.equal(searchBody.resolved, true);
+  assert.equal(searchBody.source, 'search');
+  assert.equal(searchBody.item.title, '为什么咖啡有时发苦？');
+  assert.equal(searchBody.item.url, 'https://www.zhihu.com/question/556677/answer/889900');
+
+  // 2. 搜索未命中时安全读取知乎专栏公开元数据
+  const fromMeta = await handleApi(
+    new Request(`${origin}/api/zhihu/resolve?url=${encodeURIComponent('https://zhuanlan.zhihu.com/p/998877')}`),
+    configuration,
+    url => {
+      const target = String(url);
+      if (target.includes('developer.zhihu.com')) {
+        return Response.json({ Code: 0, Data: { Items: [] } });
+      }
+      assert.equal(target, 'https://zhuanlan.zhihu.com/p/998877');
+      return new Response(
+        '<html><head><meta property="og:title" content="Agent Runtime 拆解指南 - 知乎"><meta name="description" content="讲清大模型调用工具的三步闭环。"></head></html>',
+        { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+      );
+    },
+  );
+  assert.equal(fromMeta.status, 200);
+  const metaBody = await fromMeta.json();
+  assert.equal(metaBody.resolved, true);
+  assert.equal(metaBody.source, 'meta');
+  assert.equal(metaBody.item.title, 'Agent Runtime 拆解指南');
+  assert.equal(metaBody.item.summary, '讲清大模型调用工具的三步闭环。');
+
+  // 3. 遭遇知乎 403/登录墙时返回 resolved:false 优雅降级，不崩不报错
+  const blocked = await handleApi(
+    new Request(`${origin}/api/zhihu/resolve?url=${encodeURIComponent('https://www.zhihu.com/question/112233')}`),
+    configuration,
+    url => {
+      if (String(url).includes('developer.zhihu.com')) {
+        return Response.json({ Code: 0, Data: { Items: [] } });
+      }
+      return new Response('Forbidden', { status: 403 });
+    },
+  );
+  assert.equal(blocked.status, 200);
+  const blockedBody = await blocked.json();
+  assert.equal(blockedBody.resolved, false);
+  assert.equal(blockedBody.url, 'https://www.zhihu.com/question/112233');
+  assert.match(blockedBody.message, /浏览器插件|一键书签/);
+});

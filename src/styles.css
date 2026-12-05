@@ -267,6 +267,7 @@ textarea { resize: vertical; }
   box-shadow: 0 0 0 3px rgba(13, 148, 104, 0.11), var(--shadow-card);
 }
 .search-bar-icon { color: var(--ink-muted); flex: none; }
+.search-bar-icon.is-link { color: var(--accent); }
 .zhihu-search-bar input {
   flex: 1; min-width: 0; border: 0; background: transparent;
   padding: 6px 2px; font-size: 14.5px; box-shadow: none;
@@ -420,6 +421,75 @@ textarea { resize: vertical; }
 .paste-sheet label { font-size: 13.5px; font-weight: 600; color: var(--ink-primary); }
 .paste-sheet textarea, .paste-sheet input { width: 100%; padding: 11px 13px; font-size: 14.5px; line-height: 1.6; }
 .paste-actions { display: flex; justify-content: flex-end; padding-top: 4px; }
+
+.paste-hint-banner {
+  display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--accent-soft); border: 1px solid var(--accent-border);
+  font-size: 13px; color: var(--ink-secondary);
+}
+.paste-hint-banner > svg { color: var(--accent); flex: none; margin-top: 2px; }
+.paste-hint-banner > div { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.paste-hint-banner strong { font-size: 13px; font-weight: 660; color: var(--ink-primary); }
+.paste-hint-banner p { line-height: 1.55; }
+.paste-hint-banner .text-button { color: var(--accent); font-weight: 600; flex: none; }
+
+.pending-url-chip {
+  display: flex; align-items: center; gap: 7px; max-width: 100%; overflow: hidden;
+  padding: 6px 10px 6px 12px; border-radius: 10px;
+  background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+  font-size: 12px; color: var(--ink-secondary);
+}
+.pending-url-chip > svg { color: var(--accent); flex: none; }
+.pending-url-chip > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.connect-grid { display: grid; gap: 12px; }
+.connect-card {
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow-card);
+  display: grid; gap: 12px;
+}
+.connect-card-head { display: grid; gap: 6px; justify-items: start; }
+.connect-badge {
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--accent-border);
+  color: var(--accent); font-size: 11.5px; font-weight: 640;
+}
+.connect-badge.subtle {
+  background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--ink-secondary);
+}
+.connect-card h3 { font-size: 17px; font-weight: 700; color: var(--ink-primary); }
+.connect-card p { font-size: 13.5px; line-height: 1.65; color: var(--ink-secondary); }
+.connect-card b { color: var(--ink-primary); font-weight: 640; }
+.connect-steps {
+  margin: 0; padding-left: 18px; display: grid; gap: 6px;
+  font-size: 13px; line-height: 1.6; color: var(--ink-secondary);
+}
+.connect-steps code {
+  padding: 1px 6px; border-radius: 6px; background: var(--bg-subtle);
+  font-size: 12px; color: var(--ink-primary);
+}
+.connect-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+.connect-download-btn {
+  display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+  padding: 9px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 620;
+  background: var(--ink-primary); color: #ffffff;
+  transition: opacity 140ms ease;
+}
+.connect-download-btn:hover { opacity: 0.9; }
+.bookmarklet-box {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--bg-page); border: 1px dashed var(--accent-border);
+}
+.bookmarklet-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px; text-decoration: none;
+  background: var(--accent); color: #ffffff; font-size: 13.5px; font-weight: 640;
+  cursor: grab; box-shadow: 0 4px 12px rgba(13, 148, 104, 0.24);
+}
+.bookmarklet-pill:active { cursor: grabbing; }
+.connect-tip { font-size: 12.5px; color: var(--accent); line-height: 1.5; }
 
 .home-footnote { text-align: center; font-size: 13.5px; color: var(--ink-muted); }
 .home-footnote .text-button { color: var(--accent); font-weight: 560; }
